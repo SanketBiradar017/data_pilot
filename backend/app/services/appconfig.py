@@ -22,7 +22,7 @@ LIMITS = {
 
 DEFAULTS: dict[str, dict] = {
     "platform": {
-        "app_name": settings.app_name, "tagline": "", "primary_color": "#6366f1", "logo_url": "", "support_email": "",
+        "app_name": settings.app_name, "tagline": "", "primary_color": "", "logo_url": "", "support_email": "",
         "public_url": "http://localhost:5173",
         "maintenance_mode": False, "maintenance_message": "DataPilot AI is undergoing scheduled maintenance. Please check back shortly.",
         "registration_open": True, "email_verification": False,

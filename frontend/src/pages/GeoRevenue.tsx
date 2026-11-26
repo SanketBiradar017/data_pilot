@@ -145,11 +145,11 @@ export default function GeoRevenue() {
 
 function Legend({ mode, s, numMode }: { mode: GeoMode; s: GeoSummary | undefined; numMode: NumMode }) {
   const max = useMemo(() => (s?.regions ?? []).reduce((m, r) => Math.max(m, Math.abs(mode === "revenue" ? r.revenue ?? 0 : mode === "loss" ? r.loss ?? 0 : r.profit ?? (r.revenue ?? 0) - (r.loss ?? 0))), 0), [s, mode]);
-  const g = "linear-gradient(90deg, rgba(16,185,129,.3), rgba(16,185,129,.95))", r = "linear-gradient(90deg, rgba(239,68,68,.3), rgba(239,68,68,.95))";
+  const g = "linear-gradient(90deg, rgb(var(--chart-pos) / .3), rgb(var(--chart-pos) / .95))", r = "linear-gradient(90deg, rgb(var(--chart-neg) / .3), rgb(var(--chart-neg) / .95))";
   return (
     <div className="absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-xl border border-slate-200 bg-white/95 px-3 py-2 text-[11px] shadow-card backdrop-blur dark:border-white/10 dark:bg-ink-900/95" aria-label="Legend">
       <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-        {mode === "both" ? (<><span>Loss</span><span className="h-2 w-16 rounded-full" style={{ background: "linear-gradient(90deg, rgba(239,68,68,.95), rgba(239,68,68,.3))" }} /><span className="text-slate-400">net result</span><span className="h-2 w-16 rounded-full" style={{ background: g }} /><span>Profit</span></>)
+        {mode === "both" ? (<><span>Loss</span><span className="h-2 w-16 rounded-full" style={{ background: "linear-gradient(90deg, rgb(var(--chart-neg) / .95), rgb(var(--chart-neg) / .3))" }} /><span className="text-slate-400">net result</span><span className="h-2 w-16 rounded-full" style={{ background: g }} /><span>Profit</span></>)
           : (<><span>{compact(0, numMode)}</span><span className="h-2 w-28 rounded-full" style={{ background: mode === "loss" ? r : g }} /><span>{compact(max, numMode)} {mode === "loss" ? "loss" : "revenue"}</span></>)}
       </div>
     </div>

@@ -192,7 +192,7 @@ function GeoMapInner({ level, nav, mode, numMode, world, states, regions, childL
             <stop offset="0%" stopColor="rgb(var(--brand-500))" stopOpacity="0.10" /><stop offset="100%" stopColor="rgb(var(--brand-500))" stopOpacity="0" />
           </radialGradient>
         </defs>
-        <rect width={size.w} height={size.h} fill="url(#geo-ocean)" />
+        <rect width={size.w} height={size.h} fill="url(#geo-ocean)" className="dark:hidden" />
         <g ref={gRef}>
           {/* context: every other country, dimmed */}
           <g className="fill-slate-200/70 stroke-white dark:fill-white/[0.04] dark:stroke-white/10" strokeWidth={0.5} style={{ vectorEffect: "non-scaling-stroke" }}>
@@ -219,7 +219,7 @@ function GeoMapInner({ level, nav, mode, numMode, world, states, regions, childL
         {/* markers live outside the zoomed group so they keep a constant pixel size */}
         <g ref={markerRef}>
           {showCities && cities.map(({ r, p }) => {
-            const fill = fillFor(r, mode, max) ?? `rgba(148,163,184,0.6)`;
+            const fill = fillFor(r, mode, max) ?? `rgb(var(--slate-400) / 0.6)`;
             const sel = nav.city === r.name;
             return (
               <g key={r.key} data-x={p![0]} data-y={p![1]} className="cursor-pointer"

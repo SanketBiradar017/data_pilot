@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     access_token_minutes: int = 60 * 12
 
     # PostgreSQL in production (postgresql+psycopg://user:pw@host/db); SQLite for quick local dev.
-    database_url: str = f"sqlite:///{ROOT / 'data' / 'app.db'}"
+    database_url: str = f"sqlite:///{(ROOT / 'data' / 'app.db').as_posix()}"
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
     upload_directory: Path = ROOT / "data" / "uploads"
@@ -75,8 +75,10 @@ class Settings(BaseSettings):
             v = v.replace("postgres://", "postgresql+psycopg://", 1)
         elif v.startswith("postgresql://"):
             v = v.replace("postgresql://", "postgresql+psycopg://", 1)
-        if v.startswith("sqlite:///./"):
-            v = f"sqlite:///{ROOT / v[len('sqlite:///./'):]}"
+        if v.startswith("sqlite:///"):
+            rel = v[len("sqlite:///"):].replace("\\", "/")
+            if rel.startswith("./"):  # relative to the project, not to wherever the server was started
+                v = f"sqlite:///{(ROOT / rel[2:]).as_posix()}"
         return v
 
     def ensure_dirs(self) -> None:

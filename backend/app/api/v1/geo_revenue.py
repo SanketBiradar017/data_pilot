@@ -50,7 +50,7 @@ def city_points(iso3: str, user: User = Depends(get_current_user)):
 def get_mapping(dataset_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     """Detected columns plus the saved mapping (if the user confirmed one)."""
     ds = _table(db, user, dataset_id)
-    det = gr.detect_columns(ds_svc.load_df(ds))
+    det = gr.detect_cached((ds.id, ds.updated_at.isoformat()), lambda: ds_svc.load_df(ds))
     saved = db.get(GeoMapping, ds.id)
     return {**det, "saved": saved.mapping if saved else None}
 
@@ -86,7 +86,7 @@ def summary(body: GeoSummaryIn, db: Session = Depends(get_db), user: User = Depe
     saved = db.get(GeoMapping, ds.id)
     chosen = body.mapping.model_dump() if body.mapping else (saved.mapping if saved else None)
     if chosen is None:
-        det = gr.detect_columns(ds_svc.load_df(ds))
+        det = gr.detect_cached((ds.id, ds.updated_at.isoformat()), lambda: ds_svc.load_df(ds))
         chosen = {**det["mapping"], "assumed_country": det["assumed_country"]}
     elif not chosen.get("country") and not chosen.get("assumed_country") and chosen.get("state"):
         chosen = {**chosen, "assumed_country": _assume(ds, chosen["state"])}

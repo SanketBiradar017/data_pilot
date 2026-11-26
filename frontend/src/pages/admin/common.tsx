@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { C } from "../../lib/chartTheme";
 
 export interface Paged<T> { items: T[]; total: number; page: number; page_size: number; pages: number }
 
@@ -11,7 +12,7 @@ export const fmtDateTime = (iso?: string | null) => iso ? new Date(iso).toLocale
 export const fmtUptime = (s: number) => { const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`; };
 export const shortDay = (d: string) => d.slice(5);
 
-export const AXIS = { fontSize: 11, fill: "#94a3b8" };
+export const AXIS = { fontSize: 11, fill: C.axis };
 
 export function useDebounced<T>(v: T, ms = 300) {
   const [d, setD] = useState(v);

@@ -1,0 +1,8 @@
+# Normalise text files; keep Windows batch files CRLF and shell/Docker files LF so they run on every OS.
+* text=auto
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.parquet binary
+*.gz binary

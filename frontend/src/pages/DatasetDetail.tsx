@@ -16,7 +16,7 @@ interface Preview { kind: "table" | "document"; columns?: { name: string; dtype:
 function MiniHistogram({ rows, integer, title }: { rows: NonNullable<ColumnProfile["histogram"]>; integer?: boolean; title: string }) {
   const { mode } = useNumFmt();
   const bins = useMemo(() => histogramBins(rows, { integer, mode, title }), [rows, integer, mode, title]);
-  return <ResponsiveContainer width="100%" height={70}><BarChart data={bins}><XAxis dataKey="label" hide /><Tooltip content={<HistogramTooltip />} cursor={{ fill: "rgba(146,98,58,.12)" }} /><Bar dataKey="count" fill="rgb(var(--brand-600))" radius={[2, 2, 0, 0]} /></BarChart></ResponsiveContainer>;
+  return <ResponsiveContainer width="100%" height={70}><BarChart data={bins}><XAxis dataKey="label" hide /><Tooltip content={<HistogramTooltip />} cursor={{ fill: "rgb(var(--chart-cursor) / .08)" }} /><Bar dataKey="count" fill="rgb(var(--brand-600))" radius={[2, 2, 0, 0]} /></BarChart></ResponsiveContainer>;
 }
 
 const FIX_OP: Record<string, string> = { fill_missing: "fill_missing", drop_duplicates: "drop_duplicates", clip_outliers: "clip_outliers", trim_whitespace: "trim_whitespace", standardize_case: "standardize_case", drop_column: "drop_column" };

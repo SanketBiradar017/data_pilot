@@ -1,4 +1,5 @@
 import logging
+import re
 from datetime import UTC
 
 from fastapi import APIRouter, Depends
@@ -17,6 +18,7 @@ from backend.app.services import datasets as ds_svc
 from backend.app.services import entitlements as ent
 
 router = APIRouter()
+_WRITE_INTENT = re.compile(r"^\s*(?:please\s+)?(?:drop|delete|truncate|insert|update|alter|create|remove)\s+(?:the\s+|all\s+)?(?:table|database|rows?|records?|data|dataset|column|from|into)\b", re.I)
 log = logging.getLogger(__name__)
 
 
@@ -86,7 +88,10 @@ def send(cid: int, body: MessageIn, db: Session = Depends(get_db), user: User = 
         c.dataset_id = body.dataset_ids[0]
     db.flush()
 
-    if not ids:
+    if _WRITE_INTENT.match(body.content):
+        reply = Message(conversation_id=c.id, role="assistant", payload={},
+                        content="I only read data and can't change or delete it. Ask a question about the data instead, for example “total sales by region”.")
+    elif not ids:
         reply = Message(conversation_id=c.id, role="assistant", content="Select a dataset first so I can answer from real data.", payload={})
     else:
         analysis = an_svc.create_analysis(db, user, body.content, ids)

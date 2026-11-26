@@ -346,6 +346,9 @@ def _repair_typos(text: str, cols: list[str], known: set[str]) -> tuple[str, lis
 _ENT = re.compile(r"\b(?:for|in|of|from|at|only|just)\s+(?:the\s+)?([A-Z][A-Za-z0-9&'-]+(?:\s+[A-Z][A-Za-z0-9&'-]+)*)")
 
 
+_ENT_LOWER = re.compile(r"\b(?:for|of)\s+(?:the\s+|our\s+|all\s+)?([a-z]{4,})\b")
+
+
 def _unknown_entities(text: str, df: pd.DataFrame, cols: list[str]) -> tuple[list[str], dict]:
     """Capitalised names after 'for/in/of' that are neither a value nor a column ("for Electronics" when there is no
     such category). Dropping them silently would answer a different question."""
@@ -362,6 +365,18 @@ def _unknown_entities(text: str, df: pd.DataFrame, cols: list[str]) -> tuple[lis
             pool = {str(v).lower(): str(v) for c in df.columns if not pd.api.types.is_numeric_dtype(df[c]) and not pd.api.types.is_datetime64_any_dtype(df[c])
                     and df[c].nunique() <= 2000 for v in df[c].dropna().unique()}
         sugg[phrase] = [pool[k] for k in difflib.get_close_matches(phrase.lower(), list(pool), n=3, cutoff=0.7)]
+    # lowercase noun after "of/for" ("total sales of unicorns") that is no column word, value or known term
+    for m in _ENT_LOWER.finditer(text):
+        w = m.group(1)
+        if w in _VOCAB or w in known or _stem(w) in known or w in MONTHS or w in out:
+            continue
+        if pool is None:
+            pool = {str(v).lower(): str(v) for c in df.columns if not pd.api.types.is_numeric_dtype(df[c]) and not pd.api.types.is_datetime64_any_dtype(df[c])
+                    and df[c].nunique() <= 2000 for v in df[c].dropna().unique()}
+        if w in pool or _stem(w) in pool or any(w in k.split() for k in pool):
+            continue
+        out.append(w)
+        sugg[w] = [pool[k] for k in difflib.get_close_matches(w, list(pool), n=3, cutoff=0.7)]
     return out, sugg
 
 
@@ -425,6 +440,8 @@ _CUE = re.compile(r"^\s*(?:and|also|now|then|so|ok(?:ay)?|what about|how about|w
 _PRONOUN = re.compile(r"\b(?:it|that|those|these|them|same|previous|above|earlier)\b|\bthis(?!\s+(?:month|year|quarter|week))\b", re.I)
 _RESET = re.compile(r"\b(?:remove|clear|drop|ignore|without)\s+(?:the\s+|all\s+)?filters?\b|\boverall\b|\bacross all\b|\ball (?:data|rows|periods|regions)\b|\bno filter", re.I)
 _NONSQL = re.compile(r"\bwhy\b|forecast|predict|project|next (?:\d+ )?(?:day|week|month|quarter|year)|what drove|root cause|what caused|explain", re.I)
+_FULL = re.compile(r"^\s*(?:what(?:'s| is| are| was| were)?|who|whom|whose|when|where|how|is|are|do|does|did|can|could|tell me|"
+                   r"drop|delete|insert|update|alter|create|truncate|select)\b", re.I)
 AGG_WORD = {"SUM": "total", "AVG": "average", "MAX": "maximum", "MIN": "minimum", "MEDIAN": "median", "COUNT": "count of"}
 
 
@@ -483,7 +500,8 @@ def resolve_followup(question: str, df: pd.DataFrame, prev_question: str | None)
     ex = new["explicit"]
     words = len(question.split())
     modifier = bool(re.match(r"^\s*(?:by|per|across|for each|in|for|during|from|within)\b", question, re.I)) and words <= 6
-    bare = modifier or not any(ex.values()) and not new["filters"] and words <= 6 and not _NONSQL.search(question)
+    full = bool(_FULL.match(question))
+    bare = modifier or not any(ex.values()) and not new["filters"] and words <= 6 and not _NONSQL.search(question) and not full
     asks_more = bool(_CUE.search(question) or (_PRONOUN.search(question) and words <= 14) or bare or (new["filters"] and words <= 6 and not ex["metric"]))
     if not asks_more:
         return plain

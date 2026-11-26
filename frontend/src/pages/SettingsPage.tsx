@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { Badge, Card, ErrorNote, Loading, PageHeader, Spinner } from "../components/ui";
 import { useAuth } from "../lib/auth";
-import { setTheme, storedTheme, type ThemePref } from "../lib/theme";
+import { setTheme, storedTheme, THEMES, type ThemePref } from "../lib/theme";
 import type { Settings, User } from "../lib/types";
 
 export default function SettingsPage() {
@@ -27,7 +27,7 @@ export default function SettingsPage() {
           <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
             <div><label className="label" htmlFor="nm">Display name</label><input id="nm" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></div>
             <div><label className="label">Email</label><input className="input" value={data.user.email} disabled /></div>
-            <div><label className="label" htmlFor="th">Theme</label><select id="th" className="input" value={theme} onChange={(e) => choose(e.target.value as ThemePref)}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+            <div><label className="label" htmlFor="th">Theme</label><select id="th" className="input" value={theme} onChange={(e) => choose(e.target.value as ThemePref)}>{THEMES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</select></div>
             <ErrorNote error={save.error} />
             <button className="btn-primary" disabled={save.isPending}>{save.isPending && <Spinner />} {save.isSuccess ? "Saved ✓" : "Save changes"}</button>
           </form>

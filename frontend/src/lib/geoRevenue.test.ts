@@ -23,13 +23,13 @@ describe("fillFor", () => {
     expect(fillFor(r({ revenue: 5, loss: 0 }), "loss", 10)).toBeNull();
   });
   it("green for revenue/positive net, red for loss/negative net", () => {
-    expect(fillFor(regs[0], "revenue", 1000)).toContain("16, 185, 129");
-    expect(fillFor(regs[1], "loss", 400)).toContain("239, 68, 68");
-    expect(fillFor(regs[1], "both", maxMetric(regs, "both"))).toContain("239, 68, 68");
-    expect(fillFor(regs[0], "both", maxMetric(regs, "both"))).toContain("16, 185, 129");
+    expect(fillFor(regs[0], "revenue", 1000)).toContain("--chart-pos");
+    expect(fillFor(regs[1], "loss", 400)).toContain("--chart-neg");
+    expect(fillFor(regs[1], "both", maxMetric(regs, "both"))).toContain("--chart-neg");
+    expect(fillFor(regs[0], "both", maxMetric(regs, "both"))).toContain("--chart-pos");
   });
   it("bigger value is more opaque", () => {
-    const a = (s: string | null) => Number(/, ([\d.]+)\)$/.exec(s ?? "")?.[1]);
+    const a = (s: string | null) => Number(/ ([\d.]+)\)$/.exec(s ?? "")?.[1]);
     expect(a(fillFor(regs[0], "revenue", 1000))).toBeGreaterThan(a(fillFor(regs[1], "revenue", 1000)));
   });
 });

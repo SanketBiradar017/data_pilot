@@ -8,10 +8,11 @@ import { formatCount } from "../lib/numfmt";
 import type { ChartSpec, DupGroup, DupOptions, DupResult } from "../lib/types";
 import { ChartRenderer } from "./ChartRenderer";
 import { Badge, Card, ErrorNote, Spinner } from "./ui";
+import { C } from "../lib/chartTheme";
 
 const DEFAULTS: DupOptions = { columns: null, blank_as_missing: true, ignore_case_space: false, exclude_id_like: false, limit: 200 };
 const PAGE = 15;
-const axis = { fontSize: 11, fill: "#94a3b8" };
+const axis = { fontSize: 11, fill: C.axis };
 
 function GroupRows({ datasetId, group, columns }: { datasetId: number; group: DupGroup; columns: string[] }) {
   const q = useQuery({ queryKey: ["dup-rows", datasetId, group.id, group.row_numbers.join(",")], queryFn: () => api.post<{ columns: string[]; rows: Record<string, any>[] }>(`/datasets/${datasetId}/duplicates/rows`, { row_numbers: group.row_numbers.slice(0, 50) }) });
@@ -63,7 +64,7 @@ export default function DuplicateAnalysis({ datasetId, kind, allColumns = [], on
   const maxCount = Math.max(1, ...r.groups_list.map((g) => g.count));
   const pct = (v: number) => (r.rows ? (v / r.rows) * 100 : 0);
 
-  const COLORS = ["#10b981", "#fbbf24", "#ef4444"];   // same meaning as the bar above: unique / first copy / extra copies
+  const COLORS = [C.pos, C.warn, C.neg];   // same meaning as the bar above: unique / first copy / extra copies
   const kept = r.composition.map((c, i) => ({ ...c, color: COLORS[i] })).filter((c) => c.value > 0);
   const composition: ChartSpec = { type: "pie", title: `Unique vs duplicate ${unit}`, x: "label", y: ["value"], data: kept.map(({ label, value }) => ({ label, value })), colors: kept.map((c) => c.color) };
   const dist: ChartSpec = { type: "bar", title: "How often records repeat", x: "label", y: ["Duplicate records", "Extra copies"], data: r.distribution.map((d) => ({ label: d.label, "Duplicate records": d.groups, "Extra copies": d.extra_rows })) };
@@ -120,7 +121,7 @@ export default function DuplicateAnalysis({ datasetId, kind, allColumns = [], on
         {isDoc ? "Repeated paragraphs (20+ characters), compared ignoring case and spacing." : <>Compared on {r.all_columns ? "all columns" : <b>{r.columns_used.join(", ")}</b>}. Missing values match each other{r.options.blank_as_missing ? `; blank text is treated as missing${r.blank_cells_treated_as_missing ? ` (${formatCount(r.blank_cells_treated_as_missing)} blank cells)` : ""}` : "; blank text is a value"}{r.options.ignore_case_space ? "; case and extra spaces are ignored" : "; text must match exactly"}.</>}</p>
 
       {r.hint && (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg bg-sky-50 px-3 py-2.5 text-sm text-sky-900 dark:bg-sky-500/10 dark:text-sky-200"><Info className="h-4 w-4 shrink-0" /><span className="flex-1">{r.hint.message}</span>
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg bg-brand-50 px-3 py-2.5 text-sm text-brand-900 dark:bg-brand-500/10 dark:text-brand-100"><Info className="h-4 w-4 shrink-0" /><span className="flex-1">{r.hint.message}</span>
           <button className="btn-ghost !py-1 text-xs" onClick={() => { setShowOpts(true); setOpt({ exclude_id_like: true }); }}>Ignore ID columns</button></div>)}
 
       {r.duplicate_rows === 0 ? (
@@ -135,12 +136,12 @@ export default function DuplicateAnalysis({ datasetId, kind, allColumns = [], on
               <p className="mb-2 text-sm font-medium text-slate-700 dark:text-slate-200">Most duplicated records <span className="text-xs font-normal text-slate-400">(click a bar to inspect)</span></p>
               <ResponsiveContainer width="100%" height={230}>
                 <BarChart data={r.top} layout="vertical" margin={{ left: 4, right: 12 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f033" horizontal={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--chart-grid) / .7)" horizontal={false} />
                   <XAxis type="number" tick={axis} allowDecimals={false} tickFormatter={(v) => formatCount(v)} />
                   <YAxis type="category" dataKey="label" width={120} tick={axis} tickFormatter={(v: string) => (v.length > 22 ? v.slice(0, 21) + "…" : v)} />
-                  <Tooltip cursor={{ fill: "rgba(146,98,58,.08)" }} content={({ active, payload }) => active && payload?.length ? <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-pop dark:border-white/10 dark:bg-ink-900"><p className="font-semibold">{(payload[0].payload as any).label}</p><p>Appears <b>{formatCount((payload[0].payload as any).count)}×</b> · {formatCount((payload[0].payload as any).count - 1)} extra</p></div> : null} />
+                  <Tooltip cursor={{ fill: "rgb(var(--chart-cursor) / .07)" }} content={({ active, payload }) => active && payload?.length ? <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-pop dark:border-white/10 dark:bg-ink-900"><p className="font-semibold">{(payload[0].payload as any).label}</p><p>Appears <b>{formatCount((payload[0].payload as any).count)}×</b> · {formatCount((payload[0].payload as any).count - 1)} extra</p></div> : null} />
                   <Bar dataKey="count" radius={[0, 4, 4, 0]} cursor="pointer" onClick={(d: any) => { const idx = r.groups_list.findIndex((g) => g.id === d.id); if (idx >= 0) { setQuery(""); setSort({ key: "count", dir: "desc" }); setPage(Math.floor(idx / PAGE)); setOpen(d.id); } }}>
-                    {r.top.map((t, i) => <Cell key={t.id} fill={open === t.id ? "#ef4444" : i === 0 ? "rgb(var(--brand-600))" : "rgb(var(--brand-400))"} />)}
+                    {r.top.map((t, i) => <Cell key={t.id} fill={open === t.id ? C.neg : i === 0 ? "rgb(var(--brand-600))" : "rgb(var(--brand-400))"} />)}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>

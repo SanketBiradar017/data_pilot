@@ -3,10 +3,11 @@ import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ReferenceLine, R
 import { Card } from "../ui";
 import { axisWidth, useNumFmt } from "../../lib/numfmt";
 import type { ScenarioResult } from "../../lib/types";
+import { C, series } from "../../lib/chartTheme";
 
-const axis = { fontSize: 11, fill: "#94a3b8" };
+const axis = { fontSize: 11, fill: C.axis };
 const OBS = "rgb(var(--brand-600))";
-const EST = ["#f59e0b", "#0ea5e9", "#a855f7", "#ec4899"];
+const EST = [C.warn, series(2), series(5), series(3)];
 
 export function ScenarioView({ r }: { r: ScenarioResult }) {
   const { fmt } = useNumFmt();
@@ -22,7 +23,7 @@ export function ScenarioView({ r }: { r: ScenarioResult }) {
       <div className="flex items-start gap-3 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 p-4 text-amber-900 dark:border-amber-500/50 dark:bg-amber-500/10 dark:text-amber-200">
         <FlaskConical className="mt-0.5 h-5 w-5 shrink-0" /><div><p className="font-semibold">These are estimates, not observed data</p><p className="text-sm">{r.disclaimer}</p></div>
       </div>
-      {(r.data_notes ?? []).map((n, i) => <p key={i} className="flex items-start gap-2 rounded-lg bg-sky-50 px-3 py-2 text-sm text-sky-800 dark:bg-sky-500/10 dark:text-sky-200"><Info className="mt-0.5 h-4 w-4 shrink-0" /> {n}</p>)}
+      {(r.data_notes ?? []).map((n, i) => <p key={i} className="flex items-start gap-2 rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-900 dark:bg-brand-500/10 dark:text-brand-100"><Info className="mt-0.5 h-4 w-4 shrink-0" /> {n}</p>)}
       <Card title="Baseline vs scenario" pad={false}>
         <div className="overflow-x-auto">
           <table className="min-w-full">
@@ -35,7 +36,7 @@ export function ScenarioView({ r }: { r: ScenarioResult }) {
                 {r.scenarios.map((s, i) => {
                   const est = v(s.facts[k]); const base = v(r.observed[k]);
                   const d = est != null && base != null ? est - base : null; const pct = d != null && base ? (d / Math.abs(base)) * 100 : null;
-                  return <td key={i} className="td text-right tabular-nums" style={{ background: "repeating-linear-gradient(135deg, transparent 0 6px, rgba(245,158,11,.06) 6px 12px)" }}>
+                  return <td key={i} className="td text-right tabular-nums" style={{ background: "repeating-linear-gradient(135deg, transparent 0 6px, rgb(var(--chart-warn) / .07) 6px 12px)" }}>
                     <span className="font-semibold">{show(est, kind)}</span>
                     {d != null && kind === "money" && <span className={`ml-2 text-xs ${d < 0 ? "text-red-600" : "text-emerald-600"}`}>{d > 0 ? "+" : ""}{fmt(d)} ({pct == null ? "—" : `${pct > 0 ? "+" : ""}${pct.toFixed(1)}%`})</span>}
                     {d != null && kind === "pct" && <span className={`ml-2 text-xs ${d < 0 ? "text-red-600" : "text-emerald-600"}`}>{d > 0 ? "+" : ""}{d.toFixed(1)} pts</span>}</td>;
@@ -52,7 +53,7 @@ export function ScenarioView({ r }: { r: ScenarioResult }) {
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title="Observed baseline vs estimated scenarios">
           <ResponsiveContainer width="100%" height={280}>
-            <BarChart data={chartData}><CartesianGrid strokeDasharray="3 3" stroke="#e2e8f033" vertical={false} /><XAxis dataKey="label" tick={axis} /><YAxis tick={axis} tickFormatter={(x) => fmt(x)} width={axisWidth(chartData.flatMap((d) => Object.values(d).filter((x): x is number => typeof x === "number")), (x) => fmt(x))} /><Tooltip formatter={(x: any) => fmt(x)} /><Legend wrapperStyle={{ fontSize: 12 }} />
+            <BarChart data={chartData}><CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--chart-grid) / .7)" vertical={false} /><XAxis dataKey="label" tick={axis} /><YAxis tick={axis} tickFormatter={(x) => fmt(x)} width={axisWidth(chartData.flatMap((d) => Object.values(d).filter((x): x is number => typeof x === "number")), (x) => fmt(x))} /><Tooltip formatter={(x: any) => fmt(x)} /><Legend wrapperStyle={{ fontSize: 12 }} />
               <Bar dataKey="Observed baseline" fill={OBS} radius={[4, 4, 0, 0]} />
               {r.scenarios.map((s, i) => <Bar key={i} dataKey={`${s.name} (estimate)`} fill={EST[i % 4]} fillOpacity={0.55} stroke={EST[i % 4]} strokeDasharray="4 3" radius={[4, 4, 0, 0]} />)}</BarChart>
           </ResponsiveContainer>
@@ -60,9 +61,9 @@ export function ScenarioView({ r }: { r: ScenarioResult }) {
         {sens.length > 0 && sens[0].profit != null && (
           <Card title="Sensitivity: estimated profit vs price change (first scenario's other assumptions)">
             <ResponsiveContainer width="100%" height={280}>
-              <LineChart data={sens}><CartesianGrid strokeDasharray="3 3" stroke="#e2e8f033" vertical={false} /><XAxis dataKey="price_change_pct" tick={axis} tickFormatter={(x) => `${x}%`} /><YAxis tick={axis} tickFormatter={(x) => fmt(x)} width={axisWidth(sens.flatMap((d) => [d.revenue, d.profit ?? 0]), (x) => fmt(x))} /><Tooltip formatter={(x: any) => fmt(x)} labelFormatter={(l) => `Price ${l}%`} />
-                <ReferenceLine x={0} stroke="#94a3b8" strokeDasharray="3 3" label={{ value: "today", fontSize: 10, fill: "#94a3b8" }} /><Legend wrapperStyle={{ fontSize: 12 }} />
-                <Line type="monotone" dataKey="profit" name="Estimated profit" stroke="#f59e0b" strokeWidth={2} strokeDasharray="5 4" dot /><Line type="monotone" dataKey="revenue" name="Estimated revenue" stroke="#0ea5e9" strokeWidth={2} strokeDasharray="5 4" dot={false} /></LineChart>
+              <LineChart data={sens}><CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--chart-grid) / .7)" vertical={false} /><XAxis dataKey="price_change_pct" tick={axis} tickFormatter={(x) => `${x}%`} /><YAxis tick={axis} tickFormatter={(x) => fmt(x)} width={axisWidth(sens.flatMap((d) => [d.revenue, d.profit ?? 0]), (x) => fmt(x))} /><Tooltip formatter={(x: any) => fmt(x)} labelFormatter={(l) => `Price ${l}%`} />
+                <ReferenceLine x={0} stroke={C.axis} strokeDasharray="3 3" label={{ value: "today", fontSize: 10, fill: C.axis }} /><Legend wrapperStyle={{ fontSize: 12 }} />
+                <Line type="monotone" dataKey="profit" name="Estimated profit" stroke={C.warn} strokeWidth={2} strokeDasharray="5 4" dot /><Line type="monotone" dataKey="revenue" name="Estimated revenue" stroke={series(2)} strokeWidth={2} strokeDasharray="5 4" dot={false} /></LineChart>
             </ResponsiveContainer>
           </Card>)}
       </div>

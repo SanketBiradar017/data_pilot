@@ -28,7 +28,7 @@ function Pipeline() {
     <div className="flex flex-wrap items-center justify-center gap-2" aria-label="Agent pipeline">
       {AGENTS.map((a, k) => (
         <div key={a} className="flex items-center gap-2">
-          <span className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all duration-500 ${k < i ? "border-emerald-400/50 bg-emerald-400/10 text-emerald-300" : k === i ? "scale-110 border-brand-400 bg-brand-500/30 text-white shadow-[0_0_24px_rgba(99,102,241,.7)]" : "border-white/10 text-slate-500"}`}>
+          <span className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all duration-500 ${k < i ? "border-emerald-400/50 bg-emerald-400/10 text-emerald-300" : k === i ? "scale-110 border-brand-400 bg-brand-500/30 text-white shadow-[0_0_24px_rgb(var(--brand-500)_/_0.45)]" : "border-white/10 text-slate-500"}`}>
             {k < i ? "✓ " : ""}{a}
           </span>
           {k < AGENTS.length - 1 && <ArrowRight className={`h-3.5 w-3.5 transition-colors duration-500 ${k < i ? "text-emerald-400" : "text-slate-600"}`} />}
@@ -89,7 +89,7 @@ export default function Landing() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f, k) => (
             <Reveal key={f.title} delay={(k % 3) * 90}>
-              <div className="group h-full rounded-2xl border border-white/10 bg-white/[.03] p-6 transition duration-300 hover:-translate-y-1 hover:border-brand-400/50 hover:bg-white/[.06] hover:shadow-[0_20px_40px_-20px_rgba(99,102,241,.5)]">
+              <div className="group h-full rounded-2xl border border-white/10 bg-white/[.03] p-6 transition duration-300 hover:-translate-y-1 hover:border-brand-400/50 hover:bg-white/[.06] hover:shadow-[0_20px_40px_-20px_rgb(var(--brand-600)_/_0.4)]">
                 <span className="mb-4 inline-flex rounded-xl bg-brand-500/15 p-3 text-brand-300 transition duration-300 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-brand-500/30"><f.icon className="h-5 w-5" /></span>
                 <h3 className="font-semibold text-white">{f.title}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{f.text}</p>

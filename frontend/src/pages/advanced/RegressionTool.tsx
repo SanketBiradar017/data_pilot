@@ -9,6 +9,7 @@ import { formatSig } from "../../lib/numfmt";
 import { Badge, Card, ErrorNote, Spinner } from "../../components/ui";
 import type { ChartSpec, FieldMeta, RegressionResult } from "../../lib/types";
 import { ColumnSelect, Field, Stat2, n4, p } from "./common";
+import { C } from "../../lib/chartTheme";
 
 export default function RegressionTool({ datasetId, fields }: { datasetId: number; fields: FieldMeta[] }) {
   const [target, setTarget] = useState("");
@@ -71,7 +72,7 @@ export default function RegressionTool({ datasetId, fields }: { datasetId: numbe
             {rvf && <Card><ChartRenderer spec={rvf} height={300} /></Card>}
             {hist && <Card><ChartRenderer spec={hist} height={260} /></Card>}
             {r.coefficients.length > 2 && (
-              <Card title="Effect size per predictor (raw coefficient)"><ResponsiveContainer width="100%" height={240}><BarChart data={r.charts.coefficient_bars} layout="vertical" margin={{ left: 20 }}><CartesianGrid strokeDasharray="3 3" stroke="#e2e8f033" horizontal={false} /><XAxis type="number" tick={{ fontSize: 11, fill: "#94a3b8" }} tickFormatter={(v) => formatSig(v, 4)} /><YAxis type="category" dataKey="name" width={100} tick={{ fontSize: 11, fill: "#94a3b8" }} /><Tooltip content={<ChartTooltip />} /><Bar dataKey="coef" name="Coefficient" fill="rgb(var(--brand-600))" radius={[0, 4, 4, 0]} /></BarChart></ResponsiveContainer>
+              <Card title="Effect size per predictor (raw coefficient)"><ResponsiveContainer width="100%" height={240}><BarChart data={r.charts.coefficient_bars} layout="vertical" margin={{ left: 20 }}><CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--chart-grid) / .7)" horizontal={false} /><XAxis type="number" tick={{ fontSize: 11, fill: C.axis }} tickFormatter={(v) => formatSig(v, 4)} /><YAxis type="category" dataKey="name" width={100} tick={{ fontSize: 11, fill: C.axis }} /><Tooltip content={<ChartTooltip />} /><Bar dataKey="coef" name="Coefficient" fill="rgb(var(--brand-600))" radius={[0, 4, 4, 0]} /></BarChart></ResponsiveContainer>
                 <p className="mt-1 text-xs text-slate-500">Coefficients are in the units of each predictor, so compare them with care.</p></Card>)}
             <Card title="Residual diagnostics">
               <dl className="space-y-2 text-sm">

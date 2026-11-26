@@ -115,6 +115,7 @@ def cities(iso3: str) -> list[dict]:
 
 
 @lru_cache(maxsize=300)
+@lru_cache(maxsize=64)
 def boundary_bytes(kind: str, iso3: str = "") -> bytes | None:
     """Gzipped GeoJSON for `world` or a country's `states`; None when unavailable."""
     if kind == "world":

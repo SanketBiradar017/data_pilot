@@ -38,7 +38,7 @@ backed by SQL, statistics and charts — and **verified** before you see them.
 Requirements: Python 3.11+, [uv](https://docs.astral.sh/uv/), Node 20+.
 
 ```bash
-cp .env.example .env            # defaults use SQLite; see "Configuration" for PostgreSQL
+cp .env.example .env            # (Windows: copy .env.example .env, or use setup.bat) defaults use SQLite; see "Configuration" for PostgreSQL
 make install                    # uv sync + npm install
 make seed                       # optional: regenerate demo data in data/samples
 make run                        # API  → http://127.0.0.1:8000  (docs at /docs)
@@ -47,6 +47,20 @@ make web                        # UI   → http://localhost:5173  (second termin
 
 Open the UI, **create an account** (the first account becomes admin), then *Data sources → Load demo dataset*
 (or upload your own file) and go to **Analysis workspace** or **Ask your data**.
+
+### Windows
+
+Works on Windows 10/11 without `make`, WSL or Docker. Install [uv](https://docs.astral.sh/uv/getting-started/installation/)
+(`powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`) and [Node.js 20+](https://nodejs.org/), then in
+Command Prompt or PowerShell from the project folder:
+
+```bat
+setup.bat        :: one time: creates .env, installs Python and frontend dependencies
+start.bat        :: API http://127.0.0.1:8000 and UI http://localhost:5173 together (Ctrl+C stops both)
+```
+
+The same commands exist as a cross-platform script (macOS, Linux and Windows): `python scripts/dev.py install | dev | run | web | seed | test | lint | build`.
+If a project folder is copied between machines or operating systems, stored file paths are re-located automatically.
 
 ### Production build (single process)
 

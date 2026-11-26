@@ -127,6 +127,8 @@ def test_dashboard_and_settings(client, auth, sales_dataset):
     s = client.put(f"{API}/settings", headers=auth, json={"theme": "dark", "default_row_limit": 500}).json()
     assert s["preferences"]["theme"] == "dark"
     assert client.put(f"{API}/settings", headers=auth, json={"theme": "neon"}).status_code == 422
+    for t in ("light", "warm", "dark", "system"):   # Light, Warm and Dark are all valid, as is following the OS
+        assert client.put(f"{API}/settings", headers=auth, json={"theme": t}).json()["preferences"]["theme"] == t
     assert client.get(f"{API}/settings", headers=auth).json()["system"]["llm_enabled"] is False
 
 

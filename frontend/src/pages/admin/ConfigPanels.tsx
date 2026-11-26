@@ -5,6 +5,7 @@ import { api } from "../../api/client";
 import { Badge, Card, ErrorNote, Spinner, Stat } from "../../components/ui";
 import { Field, NumInput, SecretBadge, SettingsCard, Toggle, money } from "./forms";
 import { TableWrap, fmtNum } from "./common";
+import { currentAccentHex, isHex } from "../../lib/brand";
 
 const FEATURE_LABELS: [string, string, string][] = [
   ["ai_chat", "AI Chat", "Ask-your-data conversations"], ["data_cleaning", "Data Cleaning", "Cleaning operations and duplicate detection"], ["eda", "EDA", "Advanced analytics tools"],
@@ -115,8 +116,8 @@ export function PlatformPanel() {
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Application name"><input className="input" maxLength={60} value={f.draft!.app_name} onChange={(e) => f.set("app_name", e.target.value)} /></Field>
           <Field label="Tagline"><input className="input" maxLength={160} value={f.draft!.tagline} onChange={(e) => f.set("tagline", e.target.value)} /></Field>
-          <Field label="Primary colour" hint="Empty = built-in theme"><div className="flex gap-2"><input type="color" aria-label="Pick colour" className="h-10 w-12 shrink-0 cursor-pointer rounded border border-slate-300 bg-transparent p-1 dark:border-white/15" value={/^#[0-9a-f]{6}$/i.test(f.draft!.primary_color) ? f.draft!.primary_color : "#6366f1"} onChange={(e) => f.set("primary_color", e.target.value)} />
-            <input className="input font-mono" value={f.draft!.primary_color} placeholder="#6366f1" onChange={(e) => f.set("primary_color", e.target.value)} />{f.draft!.primary_color && <button className="btn-ghost" onClick={() => f.set("primary_color", "")}>Reset</button>}</div></Field>
+          <Field label="Primary colour" hint="Empty = built-in theme"><div className="flex gap-2"><input type="color" aria-label="Pick colour" className="h-10 w-12 shrink-0 cursor-pointer rounded border border-slate-300 bg-transparent p-1 dark:border-white/15" value={isHex(f.draft!.primary_color) ? f.draft!.primary_color : currentAccentHex()} onChange={(e) => f.set("primary_color", e.target.value)} />
+            <input className="input font-mono" value={f.draft!.primary_color} placeholder={currentAccentHex()} onChange={(e) => f.set("primary_color", e.target.value)} />{f.draft!.primary_color && <button className="btn-ghost" onClick={() => f.set("primary_color", "")}>Reset</button>}</div></Field>
           <Field label="Logo URL" hint="https://… or /path (square, ≥64px)"><input className="input" value={f.draft!.logo_url} onChange={(e) => f.set("logo_url", e.target.value)} placeholder="https://…" /></Field>
           <Field label="Support email"><input className="input" type="email" value={f.draft!.support_email} onChange={(e) => f.set("support_email", e.target.value)} /></Field>
           <Field label="Public app URL" hint="Used in email links"><input className="input" value={f.draft!.public_url} onChange={(e) => f.set("public_url", e.target.value)} /></Field>

@@ -116,3 +116,34 @@ def test_every_term_in_a_list_is_checked():
 def test_headcount_is_not_a_count_request():
     spec = parse_spec("total revenue by region and headcount", df_())
     assert spec["agg"] == "SUM" and spec["kind"] == "group_agg"
+
+
+def _cust_df():
+    return pd.DataFrame({"customer_name": [f"C{i % 40}" for i in range(200)], "customer_id": [f"ID{i}" for i in range(200)],
+                         "region": ["East", "West"] * 100, "sales": range(200)})
+
+
+def test_top_entity_ranks_by_the_named_text_column_not_raw_rows():
+    spec = parse_spec("who is the top customer by sales", _cust_df())
+    assert spec["kind"] == "group_agg" and spec["group"] == "customer_name"
+
+
+def test_full_off_topic_question_is_not_merged_into_previous_one():
+    df = _cust_df()
+    for q in ("What is the weather in Paris?", "drop table sales", "What is the capital of France?"):
+        assert resolve_followup(q, df, "total sales in West")["followup"] is False
+
+
+def test_lowercase_unknown_noun_is_reported():
+    df = _cust_df()
+    assert prepare("what is the total sales of unicorns", df)["unknown_values"] == ["unicorns"]
+    assert prepare("total sales of customers", df)["unknown_values"] == []
+    assert prepare("total sales for the East region", df)["unknown_values"] == []
+
+
+def test_write_intent_is_detected():
+    from backend.app.api.v1.chat import _WRITE_INTENT
+    for q in ("drop table sales", "Delete all rows", "please truncate table x", "update table sales set a=1"):
+        assert _WRITE_INTENT.match(q), q
+    for q in ("total sales by region", "what was deleted rows count", "top 5 customers", "update on sales trend"):
+        assert not _WRITE_INTENT.match(q), q

@@ -4,7 +4,7 @@ import logging
 import re
 import shutil
 import uuid
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import pandas as pd
 from sqlalchemy import func, select
@@ -46,13 +46,24 @@ def get_dataset(db: Session, user: User, dataset_id: int) -> Dataset:
 
 
 def resolve_path(stored: str) -> Path | None:
-    """Find a stored file. Older records hold paths relative to the launch directory, so look in the usual places."""
+    """Find a stored file. Records may hold paths relative to the launch directory, or absolute paths from another folder or another
+    OS (/home/me/app/data/processed/1.parquet on Linux, C:\\app\\data\\processed\\1.parquet on Windows)."""
+    if not stored or not stored.strip():
+        return None
     p = Path(stored)
     if p.is_absolute():
-        return p if p.exists() else None
-    for base in (ROOT, ROOT / "backend", Path.cwd()):
-        if (base / p).exists():
-            return (base / p).resolve()
+        if p.is_file():
+            return p
+    else:
+        for base in (ROOT, ROOT / "backend", Path.cwd()):
+            if (base / p).is_file():
+                return (base / p).resolve()
+    # project moved, renamed or copied between machines: managed files live in our own directories as <id>.<ext>
+    name = PureWindowsPath(stored).name
+    if name:
+        for d in (settings.processed_directory, settings.upload_directory, settings.report_directory):
+            if (d / name).is_file():
+                return d / name
     return None
 
 
@@ -128,7 +139,7 @@ def _persist_table(db: Session, user: User, df: pd.DataFrame, *, name: str, sour
 
 def ingest_upload(db: Session, user: User, filename: str, content: bytes) -> Dataset:
     settings.ensure_dirs()
-    safe_name = Path(filename or "upload").name
+    safe_name = PureWindowsPath(filename or "upload").name or "upload"  # PureWindowsPath splits on both / and \
     ext = Path(safe_name).suffix.lower()
     cfg = appconfig.get("uploads", db)
     allowed = {e for e in cfg["allowed_formats"] if e in ALLOWED_EXT}

@@ -404,8 +404,8 @@ class PlatformIn(_Patch):
     @field_validator("primary_color")
     @classmethod
     def _c(cls, v):
-        if v is not None and not _HEX.match(v):
-            raise ValueError("must be a hex colour like #6366f1")
+        if v not in (None, "") and not _HEX.match(v):  # empty = use the built-in theme colour
+            raise ValueError("must be a hex colour like #0f766e")
         return v
 
     @field_validator("logo_url", "public_url")

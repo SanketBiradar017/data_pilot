@@ -73,7 +73,9 @@ def executive(body: ModeIn, db: Session = Depends(get_db), user: User = Depends(
 def executive_export(body: ExecExportIn, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     ds, df = _frame(db, user, body.dataset_id)
     res = run_executive_summary(df, ds.table_name, ds.name, body.number_mode, (ds.quality or {}).get("score"))
-    rec = rep_svc.create_report_from_payload(db, user, rep_svc.executive_to_report(res, ds.name), body.format)
+    payload = rep_svc.executive_to_report(res, ds.name)
+    payload["quality"] = ds.quality or {}
+    rec = rep_svc.create_report_from_payload(db, user, payload, body.format, df=df, dataset_name=ds.name)
     ds_svc.audit(db, user, "report.create", f"id={rec.id} executive fmt={body.format}")
     return {"id": rec.id, "title": rec.title, "format": rec.format, "size_bytes": rec.size_bytes, "analysis_id": None, "created_at": rec.created_at.isoformat()}
 

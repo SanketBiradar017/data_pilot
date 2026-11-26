@@ -1,8 +1,18 @@
-Run from repo root (folder containing backend/). Always prefix with `uv run` — bare `uvicorn` uses system python and fails with "No module named 'backend'".
+Run from repo root (folder containing backend/). Always prefix with `uv run` - bare `uvicorn` uses system python and fails with "No module named 'backend'".
 
+--- Linux / macOS ---
 cd /home/rokkun04/my_project/data_pilot.ai
 uv sync --extra dev
 uv run uvicorn backend.app.main:app --reload --port 8000
 
 Frontend (second terminal):
 cd frontend && npm install && npm run dev
+
+--- Windows (Command Prompt or PowerShell) ---
+Prerequisites: uv (https://docs.astral.sh/uv/) and Node.js 20+.
+setup.bat        (one time)
+start.bat        (API :8000 + UI :5173 together)
+
+--- Any OS, one command (needs only uv + Node) ---
+python scripts/dev.py install
+python scripts/dev.py dev

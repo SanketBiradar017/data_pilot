@@ -38,7 +38,7 @@ export default function Layout() {
   const link = (to: string, label: string, Icon: typeof Database, end?: boolean) => (
     <NavLink key={to} to={to} end={end} onClick={() => setOpen(false)}
       className={({ isActive }) => clsx("group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200",
-        isActive ? "bg-gradient-to-r from-brand-600/40 to-white/5 text-white shadow-inner" : "text-white/65 hover:translate-x-0.5 hover:bg-white/5 hover:text-white")}>
+        isActive ? "bg-white/10 text-white" : "text-white/65 hover:bg-white/5 hover:text-white")}>
       <Icon className="h-4 w-4 transition-transform group-hover:scale-110" /> {label}
     </NavLink>
   );
@@ -55,7 +55,7 @@ export default function Layout() {
       {items.map((n) => (
         <NavLink key={n.to} to={n.to} end={n.end} onClick={() => setOpen(false)}
           className={({ isActive }) => clsx("group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200",
-            isActive ? "bg-gradient-to-r from-brand-600/40 to-white/5 text-white shadow-inner" : "text-white/65 hover:translate-x-0.5 hover:bg-white/5 hover:text-white")}>
+            isActive ? "bg-white/10 text-white" : "text-white/65 hover:bg-white/5 hover:text-white")}>
           <n.icon className="h-4 w-4 transition-transform group-hover:scale-110" /> {n.label}
         </NavLink>
       ))}

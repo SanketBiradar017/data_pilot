@@ -8,9 +8,10 @@ import { ago } from "../../lib/format";
 import type { AdminActivity, AdminDataset, AdminOverview, ApiUsage, SystemHealth, TokenUsage } from "../../lib/types";
 import { UploadSettings } from "./ConfigPanels";
 import { AXIS, Modal, Pager, SearchBox, Select, TableWrap, fmtBytes, fmtDate, fmtNum, fmtUptime, shortDay, useDebounced, type Paged } from "./common";
+import { C, series } from "../../lib/chartTheme";
 
-const BRAND = "#6366f1", SKY = "#38bdf8", RED = "#ef4444";
-const grid = <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,.2)" vertical={false} />;
+const BRAND = series(0), SKY = series(6), RED = C.neg;
+const grid = <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--chart-grid) / .7)" vertical={false} />;
 
 function Query<T>({ q, children }: { q: { data?: T; error: unknown; isLoading: boolean }; children: (d: T) => ReactNode }) {
   if (q.isLoading) return <Loading />;

@@ -9,7 +9,7 @@ export const useFields = (datasetId: number | null) =>
   useQuery({ queryKey: ["fields", datasetId], enabled: datasetId != null, staleTime: 0, queryFn: () => api.get<FieldsResponse>(`/advanced/fields/${datasetId}`) });
 
 export const KindIcon = ({ kind }: { kind: FieldMeta["kind"] }) =>
-  kind === "numeric" ? <Hash className="h-3.5 w-3.5 text-emerald-500" /> : kind === "datetime" ? <Calendar className="h-3.5 w-3.5 text-sky-500" /> : <Type className="h-3.5 w-3.5 text-brand-500" />;
+  kind === "numeric" ? <Hash className="h-3.5 w-3.5 text-emerald-500" /> : kind === "datetime" ? <Calendar className="h-3.5 w-3.5 text-chart-2" /> : <Type className="h-3.5 w-3.5 text-brand-500" />;
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return <div><label className="label">{label}</label>{children}{hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}</div>;

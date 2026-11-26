@@ -165,6 +165,19 @@ def detect_columns(df: pd.DataFrame) -> dict:
             "needs_mapping": bool(issues), "issues": issues, "columns": cols}
 
 
+_DETECT: "OrderedDict[tuple, dict]" = OrderedDict()
+
+
+def detect_cached(key: tuple, df_loader) -> dict:
+    """detect_columns memoised per (dataset id, updated_at); it scans every column so it is slow on big tables."""
+    if key not in _DETECT:
+        _DETECT[key] = detect_columns(df_loader())
+        while len(_DETECT) > 16:
+            _DETECT.popitem(last=False)
+    _DETECT.move_to_end(key)
+    return _DETECT[key]
+
+
 def _infer_country(s: pd.Series) -> str | None:
     vals = s.dropna().astype(str).unique()[:300]
     if len(vals) == 0:

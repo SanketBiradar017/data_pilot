@@ -11,6 +11,7 @@ from backend.app.analytics.question import (
     _stem,  # noqa: F401
     describe_filters,
     filters_sql,
+    is_identifier,
     measure_cols,
     prepare,
 )
@@ -78,6 +79,10 @@ def parse_spec(question: str, df: pd.DataFrame, prep: dict | None = None) -> dic
         group = cand[0] if cand else None
     if not group and m_cat:
         group = m_cat[0]
+    if not group and limit and metric and not count_words:
+        # "top 5 customers by sales": a named text column that is too varied for a category (customer_name) is still the ranking entity
+        named = [c for c in mentioned if c not in nums and c not in dts and not pd.api.types.is_numeric_dtype(df[c])]
+        group = next((c for c in named if not is_identifier(c, df[c])), named[0] if named else None)
     time_q = _TIME_Q.search(ql)
     grain = t_col = None
     if time_q and dts:

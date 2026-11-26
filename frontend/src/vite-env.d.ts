@@ -1,2 +1,3 @@
-interface ImportMetaEnv {}
 /// <reference types="vite/client" />
+
+interface ImportMetaEnv {}

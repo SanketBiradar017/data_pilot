@@ -2,24 +2,55 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Light = white + light woody brown. Dark = ink + indigo. Channels are "R G B" for alpha support. */
-:root {
+/* ============================================================================================================
+   DESIGN TOKENS: three themes, one set of names.
+     Light = neutral white + teal      Warm = cream + caramel      Dark = graphite + soft teal
+   Values are "R G B" channels so Tailwind can add alpha (rgb(var(--x) / .5)).
+   Components never hardcode a colour. They use the Tailwind palette names brand / slate / ink / side (mapped to these
+   variables in tailwind.config.js), the --chart-* tokens (src/lib/chartTheme.ts), or the semantic utilities at the bottom.
+   The class on <html> selects the theme (src/lib/theme.ts); `dark` also switches on Tailwind's dark: variants.
+   ============================================================================================================ */
+:root, .light {
   color-scheme: light;
-  --brand-50: 251 246 238; --brand-100: 244 232 214; --brand-200: 232 212 184; --brand-400: 212 172 120;
-  --brand-500: 199 152 92; --brand-600: 184 134 74; --brand-700: 158 111 55; --brand-900: 96 66 30;
-  --slate-50: 250 249 247; --slate-100: 240 238 235; --slate-200: 229 225 219; --slate-300: 214 199 179;
-  --slate-400: 160 142 121; --slate-500: 125 108 91; --slate-600: 98 84 71; --slate-700: 74 63 53;
-  --slate-800: 52 43 36; --slate-900: 36 29 24;
+  --brand-50: 240 253 250; --brand-100: 204 251 241; --brand-200: 153 246 228; --brand-400: 45 160 147;
+  --brand-500: 20 140 128; --brand-600: 15 118 110; --brand-700: 17 94 89; --brand-900: 19 78 74;
+  --slate-50: 250 250 250; --slate-100: 244 244 245; --slate-200: 228 228 231; --slate-300: 212 212 216;
+  --slate-400: 120 120 130; --slate-500: 105 105 115; --slate-600: 82 82 91; --slate-700: 63 63 70;
+  --slate-800: 39 39 42; --slate-900: 24 24 27;
+  --side: 28 28 32;
+  --ink-950: 12 12 13; --ink-900: 20 20 21; --ink-800: 28 28 30;
+  --chart-1: 15 118 110; --chart-2: 201 130 20; --chart-3: 190 95 60; --chart-4: 168 85 110;
+  --chart-5: 110 130 60; --chart-6: 130 100 160; --chart-7: 90 140 120; --chart-8: 120 120 130;
+  --chart-pos: 21 128 61; --chart-neg: 192 57 43; --chart-warn: 196 125 14;
+  --chart-grid: 228 228 231; --chart-axis: 105 105 115; --chart-cursor: 24 24 27;
+}
+.warm {
+  color-scheme: light;
+  --brand-50: 252 247 240; --brand-100: 246 233 214; --brand-200: 235 212 180; --brand-400: 205 160 105;
+  --brand-500: 178 128 70; --brand-600: 150 104 52; --brand-700: 122 82 38; --brand-900: 80 52 24;
+  --slate-50: 251 248 243; --slate-100: 244 239 231; --slate-200: 232 224 212; --slate-300: 214 201 182;
+  --slate-400: 138 120 99; --slate-500: 117 100 83; --slate-600: 90 76 63; --slate-700: 68 57 47;
+  --slate-800: 48 40 34; --slate-900: 33 27 22;
   --side: 92 64 46;
+  --ink-950: 12 12 13; --ink-900: 20 20 21; --ink-800: 28 28 30;
+  --chart-1: 150 104 52; --chart-2: 60 120 100; --chart-3: 190 90 60; --chart-4: 120 100 150;
+  --chart-5: 165 120 15; --chart-6: 100 130 90; --chart-7: 150 80 100; --chart-8: 130 120 105;
+  --chart-pos: 63 125 78; --chart-neg: 181 82 74; --chart-warn: 196 125 14;
+  --chart-grid: 232 224 212; --chart-axis: 117 100 83; --chart-cursor: 33 27 22;
 }
 .dark {
   color-scheme: dark;
-  --brand-50: 238 242 255; --brand-100: 224 231 255; --brand-200: 199 210 254; --brand-400: 129 140 248;
-  --brand-500: 99 102 241; --brand-600: 79 70 229; --brand-700: 67 56 202; --brand-900: 49 46 129;
-  --slate-50: 248 250 252; --slate-100: 241 245 249; --slate-200: 226 232 240; --slate-300: 203 213 225;
-  --slate-400: 148 163 184; --slate-500: 100 116 139; --slate-600: 71 85 105; --slate-700: 51 65 85;
-  --slate-800: 30 41 59; --slate-900: 15 23 42;
-  --side: 11 16 32;
+  --brand-50: 236 253 250; --brand-100: 204 251 241; --brand-200: 153 246 228; --brand-400: 94 190 178;
+  --brand-500: 52 160 148; --brand-600: 28 128 118; --brand-700: 20 100 93; --brand-900: 16 66 62;
+  --slate-50: 250 250 250; --slate-100: 244 244 245; --slate-200: 228 228 231; --slate-300: 212 212 216;
+  --slate-400: 161 161 170; --slate-500: 113 113 122; --slate-600: 82 82 91; --slate-700: 63 63 70;
+  --slate-800: 39 39 42; --slate-900: 24 24 27;
+  --side: 15 15 16;
+  --ink-950: 12 12 13; --ink-900: 20 20 21; --ink-800: 28 28 30;
+  --chart-1: 94 190 178; --chart-2: 224 170 80; --chart-3: 230 140 100; --chart-4: 214 120 150;
+  --chart-5: 160 190 100; --chart-6: 170 140 210; --chart-7: 150 200 150; --chart-8: 150 150 160;
+  --chart-pos: 74 190 120; --chart-neg: 226 100 90; --chart-warn: 224 170 80;
+  --chart-grid: 63 63 70; --chart-axis: 161 161 170; --chart-cursor: 255 255 255;
 }
 html, body, #root { height: 100%; }
 body { @apply bg-slate-50 text-slate-800 antialiased dark:bg-ink-950 dark:text-slate-200; font-feature-settings: "cv11", "ss01"; }
@@ -43,12 +74,12 @@ body { @apply bg-slate-50 text-slate-800 antialiased dark:bg-ink-950 dark:text-s
 .reveal-in { opacity: 1; transform: none; }
 .page-enter { animation: pageIn .35s cubic-bezier(.2,.7,.2,1) both; }
 .lift { transition: transform .25s ease, box-shadow .25s ease; }
-.lift:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -12px rgba(79,70,229,.35); }
+.lift:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -10px rgb(var(--slate-900) / .25); }
 .blob { position: absolute; border-radius: 9999px; filter: blur(70px); opacity: .5; animation: drift 14s ease-in-out infinite alternate; }
-.grid-bg { background-image: linear-gradient(rgba(148,163,184,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.08) 1px, transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); }
+.grid-bg { background-image: linear-gradient(rgb(var(--slate-400) / .1) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--slate-400) / .1) 1px, transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); }
 .marquee { display: flex; width: max-content; animation: marquee 32s linear infinite; }
 .btn-glow { position: relative; }
-.btn-glow::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; background: linear-gradient(90deg,#6366f1,#38bdf8,#6366f1); background-size: 200% 100%; z-index: -1; filter: blur(10px); opacity: .55; animation: shine 3s linear infinite; }
+.btn-glow::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; background: linear-gradient(90deg, rgb(var(--brand-600)), rgb(var(--brand-400)), rgb(var(--brand-600))); background-size: 200% 100%; z-index: -1; filter: blur(10px); opacity: .55; animation: shine 3s linear infinite; }
 @keyframes pageIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes shine { to { background-position: 250% 0; } }
 @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(60px,-40px) scale(1.15); } }
@@ -60,10 +91,10 @@ body { @apply bg-slate-50 text-slate-800 antialiased dark:bg-ink-950 dark:text-s
 
 /* ---------- auth page ---------- */
 .glow-card { position: relative; border-radius: 1.25rem; padding: 1.5px; overflow: hidden; }
-.glow-card::before { content: ""; position: absolute; inset: -60%; background: conic-gradient(from 0deg, transparent 0 60%, #6366f1 75%, #38bdf8 88%, transparent 100%); animation: spin 5s linear infinite; }
-.glow-card > .glow-inner { position: relative; border-radius: calc(1.25rem - 1.5px); background: rgba(11,16,32,.92); backdrop-filter: blur(18px); }
+.glow-card::before { content: ""; position: absolute; inset: -60%; background: conic-gradient(from 0deg, transparent 0 60%, rgb(var(--brand-600)) 75%, rgb(var(--brand-400)) 88%, transparent 100%); animation: spin 5s linear infinite; }
+.glow-card > .glow-inner { position: relative; border-radius: calc(1.25rem - 1.5px); background: rgb(var(--ink-900) / .92); backdrop-filter: blur(18px); }
 .field { @apply w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 transition duration-200 focus:border-brand-400 focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-brand-500/30; }
-.dot { position: absolute; border-radius: 9999px; background: #a5b4fc; animation: twinkle 4s ease-in-out infinite, rise 14s linear infinite; }
+.dot { position: absolute; border-radius: 9999px; background: rgb(var(--brand-200)); animation: twinkle 4s ease-in-out infinite, rise 14s linear infinite; }
 .shimmer { position: relative; overflow: hidden; }
 .shimmer::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%); transform: translateX(-100%); animation: sweep 2.6s ease-in-out infinite; }
 .shake { animation: shake .45s; }
@@ -76,42 +107,50 @@ body { @apply bg-slate-50 text-slate-800 antialiased dark:bg-ink-950 dark:text-s
 @keyframes swap { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 @keyframes caret { 50% { opacity: 0; } }
 
-.gradient-text { background: linear-gradient(90deg,#818cf8,#38bdf8,#34d399,#818cf8); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; }
-.grid-bg { background-image: linear-gradient(rgba(148,163,184,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.08) 1px, transparent 1px); }
+.gradient-text { background: linear-gradient(90deg, rgb(var(--brand-400)), rgb(var(--brand-200)), rgb(var(--brand-400))); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; }
+.grid-bg { background-image: linear-gradient(rgb(var(--slate-400) / .1) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--slate-400) / .1) 1px, transparent 1px); }
 
-/* ---------- light variant of the (dark-designed) landing & auth pages ---------- */
-:root:not(.dark) .themed { background: #fffaf4; color: #4a3f35; }
-:root:not(.dark) .themed .gradient-text { background-image: linear-gradient(90deg,#92623a,#c48a52,#7a5230,#92623a); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
-:root:not(.dark) .themed .grid-bg { background-image: linear-gradient(rgba(146,98,58,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(146,98,58,.09) 1px, transparent 1px); }
-:root:not(.dark) .themed .text-white { color: #2a211b; }
-:root:not(.dark) .themed .bg-brand-600 { color: #fff; }
-:root:not(.dark) .themed .text-slate-200, :root:not(.dark) .themed .text-slate-300 { color: #5a4a3c; }
-:root:not(.dark) .themed .text-emerald-300 { color: #3f7d4e; }
-:root:not(.dark) .themed .bg-ink-950 { background-color: #fffaf4; }
-:root:not(.dark) .themed .bg-ink-950\/70 { background-color: rgba(255,250,244,.8); }
+/* ---------- landing & login pages are designed dark; Light and Warm re-skin them from the same tokens ---------- */
+:root:not(.dark) .themed { background: rgb(var(--slate-50)); color: rgb(var(--slate-700)); }
+:root:not(.dark) .themed .bg-ink-950 { background-color: rgb(var(--slate-50)); }
+:root:not(.dark) .themed .bg-ink-950\/70 { background-color: rgb(var(--slate-50) / .85); }
 :root:not(.dark) .themed .bg-ink-900 { background-color: #fff; }
-:root:not(.dark) .themed [class*="bg-white/"] { background-color: rgba(146,98,58,.06); }
-:root:not(.dark) .themed [class*="border-white/"], :root:not(.dark) .themed .border-white\/10 { border-color: rgba(146,98,58,.2); }
-:root:not(.dark) .themed .field { background: #fff; color: #2a211b; border-color: #e0d2bf; }
-:root:not(.dark) .themed .field::placeholder { color: #b5a48e; }
-:root:not(.dark) .themed .btn.border { color: #4a3f35; }
-:root:not(.dark) .themed .shadow-\[0_20px_50px_-20px_rgba\(0\,0\,0\,\.6\)\] { box-shadow: 0 20px 50px -25px rgba(92,64,46,.35); }
-:root:not(.dark) .themed .blob { opacity: .22; }
-:root:not(.dark) .themed .bg-sky-500, :root:not(.dark) .themed .bg-sky-500\/60 { background-color: #d9b48a; }
-:root:not(.dark) .themed .bg-emerald-500, :root:not(.dark) .themed .bg-emerald-500\/60, :root:not(.dark) .themed .bg-emerald-500\/40 { background-color: #c9a27a; }
-:root:not(.dark) .themed .btn-glow::after { background: linear-gradient(90deg,#92623a,#d4a574,#92623a); background-size: 200% 100%; opacity: .35; }
-
-/* ---------- light: soft, rounded, caramel (login / landing) ---------- */
-:root:not(.dark) .themed { background: #fbf9f6; }
-:root:not(.dark) .themed .bg-ink-950 { background-color: #fbf9f6; }
-:root:not(.dark) .themed .field { background: #f0eeeb; border: 1px solid transparent; border-radius: .9rem; padding: .8rem 1rem; color: #2a2723; }
-:root:not(.dark) .themed .field:focus { background: #f0eeeb; border-color: #b8864a; box-shadow: 0 0 0 3px rgba(184,134,74,.18); }
-:root:not(.dark) .themed .field::placeholder { color: #8a93a0; }
-:root:not(.dark) .themed .label { color: #6b7280; text-transform: none; letter-spacing: 0; font-size: .8rem; font-weight: 500; }
-:root:not(.dark) .themed .btn-primary { border-radius: 9999px; padding: .95rem 1.5rem; font-weight: 700; background: #b8864a; box-shadow: none; }
-:root:not(.dark) .themed .btn-primary:hover { background: #a67739; }
-:root:not(.dark) .themed .btn.border { border-radius: 9999px; background: #f0eeeb; border-color: transparent; font-weight: 600; }
-:root:not(.dark) .themed .auth-card { border-radius: 1.75rem; border: 1px solid #ece7df; background: #fff; box-shadow: 0 24px 60px -28px rgba(60,45,25,.3); }
+:root:not(.dark) .themed .text-white { color: rgb(var(--slate-900)); }
+:root:not(.dark) .themed .bg-brand-600 .text-white, :root:not(.dark) .themed .bg-brand-600.text-white, :root:not(.dark) .themed .btn-primary { color: #fff; }
+:root:not(.dark) .themed .text-slate-200, :root:not(.dark) .themed .text-slate-300 { color: rgb(var(--slate-600)); }
+:root:not(.dark) .themed .text-emerald-300 { color: rgb(var(--chart-pos)); }
+:root:not(.dark) .themed [class*="bg-white/"] { background-color: rgb(var(--slate-900) / .05); }
+:root:not(.dark) .themed [class*="border-white/"], :root:not(.dark) .themed .border-white\/10 { border-color: rgb(var(--slate-300)); }
+:root:not(.dark) .themed .gradient-text { background: none; color: rgb(var(--brand-700)); animation: none; -webkit-background-clip: border-box; }
+:root:not(.dark) .themed .grid-bg { background-image: linear-gradient(rgb(var(--brand-600) / .08) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--brand-600) / .08) 1px, transparent 1px); }
+:root:not(.dark) .themed .blob { opacity: .18; }
+:root:not(.dark) .themed .btn-glow::after { background: linear-gradient(90deg, rgb(var(--brand-700)), rgb(var(--brand-400)), rgb(var(--brand-700))); background-size: 200% 100%; opacity: .3; }
+:root:not(.dark) .themed .field { background: rgb(var(--slate-100)); border: 1px solid transparent; border-radius: .9rem; padding: .8rem 1rem; color: rgb(var(--slate-900)); }
+:root:not(.dark) .themed .field:focus { background: rgb(var(--slate-100)); border-color: rgb(var(--brand-600)); box-shadow: 0 0 0 3px rgb(var(--brand-600) / .18); }
+:root:not(.dark) .themed .field::placeholder { color: rgb(var(--slate-400)); }
+:root:not(.dark) .themed .label { color: rgb(var(--slate-600)); text-transform: none; letter-spacing: 0; font-size: .8rem; font-weight: 500; }
+:root:not(.dark) .themed .btn-primary { border-radius: 9999px; padding: .95rem 1.5rem; font-weight: 700; box-shadow: none; }
+:root:not(.dark) .themed .btn.border { border-radius: 9999px; background: rgb(var(--slate-100)); border-color: transparent; font-weight: 600; color: rgb(var(--slate-700)); }
+:root:not(.dark) .themed .auth-card { border-radius: 1.75rem; border: 1px solid rgb(var(--slate-200)); background: #fff; box-shadow: 0 24px 60px -28px rgb(var(--slate-900) / .3); }
 :root:not(.dark) .themed .auth-card .auth-inner { background: #fff; border-radius: 1.75rem; }
-:root:not(.dark) .themed .or-line { display: flex; align-items: center; gap: .75rem; color: #8a93a0; font-size: .85rem; }
-:root:not(.dark) .themed .or-line::before, :root:not(.dark) .themed .or-line::after { content: ""; flex: 1; height: 1px; background: #e3ded5; }
+:root:not(.dark) .themed .or-line { display: flex; align-items: center; gap: .75rem; color: rgb(var(--slate-500)); font-size: .85rem; }
+:root:not(.dark) .themed .or-line::before, :root:not(.dark) .themed .or-line::after { content: ""; flex: 1; height: 1px; background: rgb(var(--slate-200)); }
+
+/* ---------- dark: flat, no glow ---------- */
+.dark .btn-glow::after, .dark .glow-card::before, .dark .shimmer::after, .dark .blob, .dark .dot { display: none; }
+.dark .glow-card { padding: 0; border: 1px solid rgb(255 255 255 / .08); }
+.dark .glow-card > .glow-inner { background: rgb(var(--ink-900)); backdrop-filter: none; }
+.dark .gradient-text { background: none; color: rgb(var(--brand-400)); animation: none; -webkit-background-clip: border-box; }
+.dark .grid-bg { display: none; }
+.dark .lift:hover { box-shadow: none; transform: none; border-color: rgb(255 255 255 / .18); }
+.dark .btn { --tw-ring-color: rgb(var(--brand-500) / .5); }
+.dark .input:focus, .dark .field:focus { box-shadow: none; border-color: rgb(var(--brand-500)); }
+.dark .btn-primary { box-shadow: none; }
+.dark .card, .dark [class*="shadow-"] { box-shadow: none; }
+.dark .backdrop-blur, .dark .backdrop-blur-sm { backdrop-filter: none; }
+
+/* ---------- semantic utilities: brand-coloured TEXT stays readable on every surface ----------
+   bg-brand-600 (buttons, logo, avatar) is dark enough for white text in all themes; as text on a dark surface the lighter step is needed. */
+.dark .text-brand-600, .dark .text-brand-700 { color: rgb(var(--brand-400)); }
+.dark .hover\:text-brand-700:hover { color: rgb(var(--brand-200)); }
+.dark .border-brand-600 { border-color: rgb(var(--brand-400)); }

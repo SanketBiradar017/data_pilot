@@ -99,7 +99,7 @@ def test_analysis_prose_has_no_scientific_notation():
 
 
 def test_pdf_report_renders_histogram_with_readable_labels(tmp_path):
-    from backend.app.services.reports import _chart_png
+    from backend.app.services.report_pdf import chart_png as _chart_png
 
     rng = np.random.default_rng(3)
     spec = next(c for c in auto_charts(pd.DataFrame({"revenue": rng.normal(2.5e4, 8e3, 600)})) if c["type"] == "histogram")

@@ -5,11 +5,10 @@ import { histogramBins } from "../lib/histogram";
 import { axisWidth, formatCount, formatNumber, useNumFmt } from "../lib/numfmt";
 import type { ChartSpec } from "../lib/types";
 import { ChartTooltip, HistogramTooltip } from "./ChartTooltip";
+import { axisTick, C, series } from "../lib/chartTheme";
 
-const DARK_PALETTE = ["#6366f1", "#0ea5e9", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#14b8a6", "#f97316", "#64748b", "#84cc16", "#06b6d4", "#e11d48"];
-const WOOD_PALETTE = ["#92623a", "#3f8f8a", "#d09a45", "#6b8e4e", "#b5524a", "#7a6aa8", "#4a7a9b", "#c47a3a", "#8a7a68", "#9aa84a", "#5aa0a8", "#a8453f"];
-const isDarkNow = () => document.documentElement.classList.contains("dark");
-const axis = { fontSize: 11, fill: "#94a3b8" };
+const PALETTE = Array.from({ length: 12 }, (_, i) => series(i));   // --chart-1..8 of the active theme, so charts follow Light / Warm / Dark
+const axis = axisTick;
 /** Every numeric value found under the given keys (used to size the Y axis so big numbers are never clipped). */
 const extent = (rows: Record<string, any>[], keys: string[]): number[] => {
   const out: number[] = [0];
@@ -20,7 +19,7 @@ const extent = (rows: Record<string, any>[], keys: string[]): number[] => {
 function Heatmap({ spec }: { spec: ChartSpec }) {
   const cols = spec.columns ?? [];
   const val = (x: string, y: string) => spec.data.find((d) => d.x === x && d.y === y)?.value ?? 0;
-  const color = (v: number) => (v >= 0 ? `rgb(var(--brand-600) / ${Math.abs(v)})` : `rgba(181,82,74,${Math.abs(v)})`);
+  const color = (v: number) => (v >= 0 ? `rgb(var(--brand-600) / ${Math.abs(v)})` : `rgb(var(--chart-neg) / ${Math.abs(v)})`);
   return (
     <div className="overflow-auto">
       <div className="inline-grid gap-px text-[10px]" style={{ gridTemplateColumns: `90px repeat(${cols.length}, minmax(44px, 1fr))` }}>
@@ -29,7 +28,7 @@ function Heatmap({ spec }: { spec: ChartSpec }) {
         {cols.map((r) => (
           <div key={r} className="contents">
             <div className="truncate pr-2 text-right leading-8 text-slate-500" title={r}>{r}</div>
-            {cols.map((c) => { const v = val(r, c); return <div key={c} title={`${r} × ${c}: ${formatNumber(v, "standard", 2, true)}`} className="flex h-8 items-center justify-center rounded-sm font-medium" style={{ background: color(v), color: Math.abs(v) > 0.5 ? "#fff" : "#64748b" }}>{formatNumber(v, "standard", 2, true)}</div>; })}
+            {cols.map((c) => { const v = val(r, c); return <div key={c} title={`${r} × ${c}: ${formatNumber(v, "standard", 2, true)}`} className="flex h-8 items-center justify-center rounded-sm font-medium" style={{ background: color(v), color: Math.abs(v) > 0.5 ? "#fff" : "rgb(var(--slate-500))" }}>{formatNumber(v, "standard", 2, true)}</div>; })}
           </div>
         ))}
       </div>
@@ -41,7 +40,6 @@ export function ChartRenderer({ spec, height = 260 }: { spec: ChartSpec; height?
   const [, force] = useState(0);
   useEffect(() => { const f = () => force((n) => n + 1); window.addEventListener("datapilot:theme", f); return () => window.removeEventListener("datapilot:theme", f); }, []);
   const { mode } = useNumFmt();                 // re-render when the number format changes
-  const PALETTE = isDarkNow() ? DARK_PALETTE : WOOD_PALETTE;
   const [hidden, setHidden] = useState<string[]>([]);
   const ref = useRef<HTMLDivElement>(null);
   const ys = spec.y.filter((y) => spec.data.some((d) => d[y] != null));
@@ -75,28 +73,28 @@ export function ChartRenderer({ spec, height = 260 }: { spec: ChartSpec; height?
           </PieChart>
         ) : spec.type === "pareto" ? (
           <ComposedChart data={spec.data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f033" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--chart-grid) / .7)" vertical={false} />
             <XAxis dataKey={spec.x} tick={axis} interval={0} angle={-30} textAnchor="end" height={64} />
             <YAxis yAxisId="l" tick={axis} tickFormatter={(v) => money(v)} width={yWidth(["value"])} />
             <YAxis yAxisId="r" orientation="right" domain={[0, 100]} tick={axis} tickFormatter={(v) => `${formatCount(v, "standard")}%`} width={48} />
             <Tooltip content={<ChartTooltip xKey={spec.x} />} /><Legend wrapperStyle={{ fontSize: 12 }} />
-            <ReferenceLine yAxisId="r" y={80} stroke="#ef4444" strokeDasharray="4 4" label={{ value: "80%", fill: "#ef4444", fontSize: 11, position: "right" }} />
+            <ReferenceLine yAxisId="r" y={80} stroke={C.neg} strokeDasharray="4 4" label={{ value: "80%", fill: C.neg, fontSize: 11, position: "right" }} />
             <Bar yAxisId="l" dataKey="value" name="Value" fill={PALETTE[0]} radius={[4, 4, 0, 0]} isAnimationActive animationDuration={700} />
             <Line yAxisId="r" type="monotone" dataKey="cum_pct" name="Cumulative %" stroke={PALETTE[2]} strokeWidth={2} dot={{ r: 2 }} isAnimationActive animationDuration={700} />
           </ComposedChart>
         ) : spec.type === "scatter" ? (
           <ComposedChart margin={common.margin}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f033" />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--chart-grid) / .7)" />
             <XAxis dataKey={spec.x} type="number" name={spec.x} tick={axis} domain={["auto", "auto"]} tickFormatter={(v) => money(v)} />
             <YAxis dataKey={ys[0]} type="number" name={ys[0]} tick={axis} tickFormatter={(v) => money(v)} width={yWidth([ys[0]])} domain={["auto", "auto"]} />
             <Tooltip content={<ChartTooltip />} cursor={{ strokeDasharray: "3 3" }} />
             <Scatter data={spec.data} fill={PALETTE[0]} fillOpacity={0.55} isAnimationActive={false} />
             {spec.line && <Line data={spec.line} dataKey={ys[0]} stroke={PALETTE[4]} strokeWidth={2} dot={false} strokeDasharray="5 4" isAnimationActive={false} legendType="none" />}
-            {spec.line && spec.line.length === 2 && spec.line[0][spec.x] === 0 ? <ReferenceLine y={0} stroke="#94a3b8" /> : null}
+            {spec.line && spec.line.length === 2 && spec.line[0][spec.x] === 0 ? <ReferenceLine y={0} stroke={C.axis} /> : null}
           </ComposedChart>
         ) : spec.type === "line" ? (
           <LineChart data={spec.data} {...common}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f033" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--chart-grid) / .7)" vertical={false} />
             <XAxis dataKey={spec.x} tick={axis} minTickGap={28} />
             <YAxis tick={axis} tickFormatter={(v) => money(v)} width={yWidth(ys)} />
             <Tooltip content={<ChartTooltip xKey={spec.x} />} />{legend}
@@ -109,23 +107,23 @@ export function ChartRenderer({ spec, height = 260 }: { spec: ChartSpec; height?
         ) : (
           spec.type === "histogram" ? (
           <BarChart data={bins} {...common} barCategoryGap={1}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f033" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--chart-grid) / .7)" vertical={false} />
             <XAxis dataKey="label" tick={axis} interval={bins.length > 12 ? Math.ceil(bins.length / 10) - 1 : 0} angle={-30} textAnchor="end" height={60} />
             <YAxis tick={axis} tickFormatter={(v) => formatCount(v)} width={axisWidth([0, ...bins.map((b) => b.count)], (v) => formatCount(v))} allowDecimals={false} />
-            <Tooltip content={<HistogramTooltip />} cursor={{ fill: "rgba(146,98,58,.08)" }} />
+            <Tooltip content={<HistogramTooltip />} cursor={{ fill: "rgb(var(--chart-cursor) / .07)" }} />
             <Bar isAnimationActive animationDuration={700} animationEasing="ease-out" dataKey="count" name="Records" fill={PALETTE[0]} radius={[4, 4, 0, 0]} maxBarSize={60} />
           </BarChart>
         ) : (
           <BarChart data={spec.data} {...common} barCategoryGap="20%">
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f033" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--chart-grid) / .7)" vertical={false} />
             <XAxis dataKey={spec.x} tick={axis} interval={0} angle={spec.data.length > 6 ? -30 : 0} textAnchor={spec.data.length > 6 ? "end" : "middle"} height={spec.data.length > 6 ? 56 : 28} />
             <YAxis tick={axis} tickFormatter={(v) => money(v)} width={yWidth(ys)} />
-            <Tooltip content={<ChartTooltip xKey={spec.x} />} cursor={{ fill: "rgba(146,98,58,.08)" }} />{legend}
+            <Tooltip content={<ChartTooltip xKey={spec.x} />} cursor={{ fill: "rgb(var(--chart-cursor) / .07)" }} />{legend}
             {ys.map((y, i) => (
               <Bar isAnimationActive animationDuration={700} animationEasing="ease-out" key={y} hide={hidden.includes(y)} dataKey={y} fill={PALETTE[i % PALETTE.length]} radius={[4, 4, 0, 0]} maxBarSize={48}>
-                {spec.signed && spec.data.map((d, k) => <Cell key={k} fill={(d[y] ?? 0) >= 0 ? "#10b981" : "#ef4444"} />)}
+                {spec.signed && spec.data.map((d, k) => <Cell key={k} fill={(d[y] ?? 0) >= 0 ? C.pos : C.neg} />)}
               </Bar>))}
-            {spec.signed && <ReferenceLine y={0} stroke="#94a3b8" />}
+            {spec.signed && <ReferenceLine y={0} stroke={C.axis} />}
           </BarChart>
         )
         )}

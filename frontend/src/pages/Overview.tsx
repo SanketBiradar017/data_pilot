@@ -7,6 +7,7 @@ import { Badge, Card, Empty, ErrorNote, Loading, PageHeader, SeverityBadge, Stat
 import { ago, scoreColor } from "../lib/format";
 import { formatNumber } from "../lib/numfmt";
 import type { Overview } from "../lib/types";
+import { C } from "../lib/chartTheme";
 
 export default function OverviewPage() {
   const { data, error, isLoading } = useQuery({ queryKey: ["overview"], staleTime: 0, queryFn: () => api.get<Overview>("/dashboard/overview") });
@@ -31,10 +32,10 @@ export default function OverviewPage() {
             <Card title="Data quality by source" className="lg:col-span-2">
               <ResponsiveContainer width="100%" height={220}>
                 <BarChart data={data.quality_by_dataset} layout="vertical" margin={{ left: 20 }}>
-                  <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11, fill: "#94a3b8" }} />
-                  <YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 11, fill: "#94a3b8" }} />
-                  <Tooltip cursor={{ fill: "rgba(99,102,241,.08)" }} formatter={(v: any) => [formatNumber(v, "standard", 1), "Quality score"]} />
-                  <Bar dataKey="score" radius={[0, 4, 4, 0]} barSize={16}>{data.quality_by_dataset.map((d, i) => <Cell key={i} fill={d.score >= 90 ? "#10b981" : d.score >= 75 ? "#f59e0b" : "#ef4444"} />)}</Bar>
+                  <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11, fill: C.axis }} />
+                  <YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 11, fill: C.axis }} />
+                  <Tooltip cursor={{ fill: "rgb(var(--chart-cursor) / .07)" }} formatter={(v: any) => [formatNumber(v, "standard", 1), "Quality score"]} />
+                  <Bar dataKey="score" radius={[0, 4, 4, 0]} barSize={16}>{data.quality_by_dataset.map((d, i) => <Cell key={i} fill={d.score >= 90 ? C.pos : d.score >= 75 ? C.warn : C.neg} />)}</Bar>
                 </BarChart>
               </ResponsiveContainer>
             </Card>

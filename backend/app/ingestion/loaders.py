@@ -59,7 +59,7 @@ def _read_json(path: Path, lines: bool) -> pd.DataFrame:
 
 
 def _read_sqlite(path: Path) -> pd.DataFrame:
-    con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    con = sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True)
     try:
         tables = [r[0] for r in con.execute(
             "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]

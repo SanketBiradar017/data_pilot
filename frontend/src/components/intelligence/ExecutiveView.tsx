@@ -20,7 +20,7 @@ export function ExecutiveView({ ex, onInvestigate }: { ex: Executive; onInvestig
             {k.change_pct != null && <p className={`mt-0.5 flex items-center gap-1 text-xs font-medium ${k.change_pct >= 0 ? (k.label === "cost" ? "text-red-600" : "text-emerald-600") : (k.label === "cost" ? "text-emerald-600" : "text-red-600")}`}>{k.change_pct >= 0 ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowDownRight className="h-3.5 w-3.5" />}{Math.abs(k.change_pct).toFixed(1)}% in {ex.period}</p>}
           </div>))}
       </div>
-      {(ex.data_notes ?? []).map((n, i) => <p key={i} className="flex items-start gap-2 rounded-lg bg-sky-50 px-3 py-2 text-sm text-sky-800 dark:bg-sky-500/10 dark:text-sky-200"><Info className="mt-0.5 h-4 w-4 shrink-0" /> {n}</p>)}
+      {(ex.data_notes ?? []).map((n, i) => <p key={i} className="flex items-start gap-2 rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-900 dark:bg-brand-500/10 dark:text-brand-100"><Info className="mt-0.5 h-4 w-4 shrink-0" /> {n}</p>)}
       <Card title="Overall business performance"><StoryBody statements={ex.performance} footnotes={foot} /></Card>
       <div className="grid gap-5 xl:grid-cols-2">
         <Card title={<span className="flex items-center gap-2"><ShieldAlert className="h-4 w-4 text-red-500" /> Risks</span>}>{ex.risks.length ? <div className="space-y-3">{ex.risks.map((i) => <InsightCard key={i.id} i={i} onInvestigate={onInvestigate} />)}</div> : <p className="text-sm text-slate-500">No significant risks detected.</p>}</Card>

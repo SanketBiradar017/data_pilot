@@ -68,7 +68,7 @@ class ReportIn(BaseModel):
 
 
 class PreferencesIn(BaseModel):
-    theme: str | None = Field(default=None, pattern="^(light|dark|system)$")
+    theme: str | None = Field(default=None, pattern="^(light|warm|dark|system)$")
     default_row_limit: int | None = Field(default=None, ge=10, le=10_000)
     name: str | None = Field(default=None, max_length=120)
 

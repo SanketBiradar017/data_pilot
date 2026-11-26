@@ -155,6 +155,9 @@ def test_platform_settings_maintenance_registration_verification(client, root, a
     pub = client.get(f"{API}/platform").json()
     assert pub["app_name"] and "smtp_password" not in str(pub)
     assert client.put(f"{A}/settings/platform", json={"primary_color": "red"}, headers=root).status_code == 422
+    assert client.put(f"{A}/settings/platform", json={"primary_color": "#0f766e"}, headers=root).status_code == 200
+    assert client.put(f"{A}/settings/platform", json={"primary_color": ""}, headers=root).status_code == 200   # empty = use each theme's own accent
+    assert client.get("/api/v1/platform").json()["primary_color"] == ""
     assert client.put(f"{A}/settings/platform", json={"logo_url": "javascript:alert(1)"}, headers=root).status_code == 422
     assert client.put(f"{A}/settings/platform", json={"bogus": 1}, headers=root).status_code == 422
     assert client.put(f"{A}/settings/platform", json={"email_verification": True}, headers=root).status_code == 400  # no SMTP
