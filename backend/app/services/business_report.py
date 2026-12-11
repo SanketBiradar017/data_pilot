@@ -23,7 +23,7 @@ from scipy import stats as sps
 from backend.app.analytics.discovery import _grain
 from backend.app.analytics.roles import detect_roles
 from backend.app.analytics.root_cause import _complete, _periods
-from backend.app.analytics.utils import infer_types
+from backend.app.analytics.utils import infer_types, is_code_column
 
 # ----------------------------------------------------------------------------- formatting
 
@@ -88,22 +88,6 @@ def cap1(text: str) -> str:
 
 
 # ----------------------------------------------------------------------------- column semantics
-_CODE_TOKENS = {"id", "uuid", "guid", "zip", "zipcode", "postal", "postcode", "pin", "pincode", "phone", "mobile", "sku", "index", "row", "serial", "ref", "reference"}
-_CODE_LAST = {"code", "no", "num", "number", "key"}
-
-
-def is_code_column(name: str, s: pd.Series | None = None) -> bool:
-    """Identifiers and codes (Postal_Code, Row_ID, Order_Number) are labels: trends and correlations on them are meaningless."""
-    toks = [t for t in re.split(r"[^a-z0-9]+", re.sub(r"(?<=[a-z])(?=[A-Z])", "_", str(name)).lower()) if t]
-    if any(t in _CODE_TOKENS for t in toks) or (toks and toks[-1] in _CODE_LAST):
-        return True
-    if s is not None and pd.api.types.is_integer_dtype(s) and s.notna().sum() > 20:
-        d = s.dropna().astype("int64")
-        if d.abs().min() >= 10_000 and d.astype(str).str.len().nunique() == 1 and d.nunique() < 0.3 * len(d):
-            return True  # constant-width integers that repeat: postcodes, store numbers
-    return False
-
-
 _GEO = re.compile(r"region|state|country|market|city|area|zone|territor|province|district", re.I)
 _SEG = re.compile(r"categor|segment|department|channel|brand|class|type|group|mode", re.I)
 _PROD = re.compile(r"product|item|sku|sub_?categor|service", re.I)

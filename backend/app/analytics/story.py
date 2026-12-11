@@ -60,7 +60,7 @@ def root_cause_story(res: dict) -> dict:
         dim, tp = top
         a0, a1, dd, sh = tp["facts"]
         over = " (more than the whole change, because other groups moved the opposite way)" if (tp["share_of_change_pct"] or 0) > 100 else ""
-        st.append(stmt(f"The change was driven mainly by {dim} “{tp['group']}”: {m} {_dir(tp['change'])} by {fb.absolute(dd)} there, {fb.text(sh)} of the total change{over}.", [dd, sh], "why"))
+        st.append(stmt(f"The largest share of the change sits in {dim} “{tp['group']}”: {m} {_dir(tp['change'])} by {fb.absolute(dd)} there, {fb.text(sh)} of the total change{over}. This shows where the change is, not why it happened.", [dd, sh], "why"))
         if res["cells"]:
             c = res["cells"][0]
             if (c["share_of_change_pct"] or 0) >= 25:
@@ -98,7 +98,7 @@ def root_cause_story(res: dict) -> dict:
         else:
             st.append(stmt(f"A year earlier ({se['prior_previous']} → {se['prior_period']}) the metric moved {fb.text(sp, True)}, so this is unlikely to be purely seasonal.", [sp], "context"))
     if len(dims) and all(abs(d["top"][0]["share_of_change_pct"] or 0) < 40 for d in dims if d["top"]):
-        recs.append("The change is spread across many groups: look for market-wide or operational causes rather than a single segment.")
+        recs.append("The change is spread across many groups: look for something that affects the whole business rather than a single segment.")
     if not res["complete_current_period"]:
         recs.append(f"Note: {cur} contains fewer days of data than a full period, so the comparison may be understated.")
     kept, dropped = finalize(st, res["verification"], res["facts"])

@@ -1,4 +1,5 @@
 import math
+import re
 from datetime import date, datetime
 from typing import Any
 
@@ -224,3 +225,21 @@ def hist_rows(values, bins: int) -> tuple[list[dict], bool]:
     rows = [{"start": float(edges[i]), "end": float(edges[i + 1]), "count": int(c), "pct": (c / total * 100) if total else 0.0,
              "bin": range_label(edges[i], edges[i + 1], integer, i == len(counts) - 1, digits)} for i, c in enumerate(counts)]
     return rows, integer
+
+
+_CODE_TOKENS = {"id", "uuid", "guid", "zip", "zipcode", "postal", "postcode", "pin", "pincode", "phone", "mobile", "sku", "index", "row", "serial", "ref", "reference"}
+_CODE_LAST = {"code", "no", "num", "number", "key"}
+
+
+def is_code_column(name: str, s: pd.Series | None = None) -> bool:
+    """Identifiers and codes (Postal_Code, Row_ID, Order_Number) are labels: trends and correlations on them are meaningless."""
+    toks = [t for t in re.split(r"[^a-z0-9]+", re.sub(r"(?<=[a-z])(?=[A-Z])", "_", str(name)).lower()) if t]
+    if any(t in _CODE_TOKENS for t in toks) or (toks and toks[-1] in _CODE_LAST):
+        return True
+    if s is not None and pd.api.types.is_integer_dtype(s) and s.notna().sum() > 20:
+        d = s.dropna().astype("int64")
+        if d.abs().min() >= 10_000 and d.astype(str).str.len().nunique() == 1 and d.nunique() < 0.3 * len(d):
+            return True  # constant-width integers that repeat: postcodes, store numbers
+    return False
+
+

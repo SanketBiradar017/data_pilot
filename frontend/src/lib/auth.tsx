@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { api, tokenStore } from "../api/client";
-import { setTheme, type ThemePref } from "./theme";
 import type { User } from "./types";
 
 interface AuthCtx { user: User | null; loading: boolean; login: (email: string, password: string, register?: { name: string }) => Promise<void>; logout: () => void; setUser: (u: User) => void }
@@ -20,8 +19,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     api.get<User>("/auth/me").then(setUser).catch(() => tokenStore.clear()).finally(() => setLoading(false));
   }, []);
   useEffect(() => { window.addEventListener("datapilot:logout", logout); return () => window.removeEventListener("datapilot:logout", logout); }, [logout]);
-  const uid = user?.id;
-  useEffect(() => { if (uid && user?.preferences?.theme) setTheme(user.preferences.theme as ThemePref); /* eslint-disable-next-line */ }, [uid]);
 
   const login: AuthCtx["login"] = async (email, password, register) => {
     const res = await (register ? api.post<{ token?: string; user?: User; verification_required?: boolean }>("/auth/register", { email, password, name: register.name })

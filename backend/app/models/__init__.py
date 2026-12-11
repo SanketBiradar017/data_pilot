@@ -283,3 +283,44 @@ class ApiKeyEvent(Base):
     actor_email: Mapped[str] = mapped_column(String(255), default="")
     detail: Mapped[str] = mapped_column(String(300), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+
+
+class AssistantConversation(Base):
+    """A chat with the AI Pilot (separate from the 'Ask your data' page's conversations)."""
+
+    __tablename__ = "assistant_conversations"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(255), default="New chat")
+    dataset_id: Mapped[int | None] = mapped_column(ForeignKey("datasets.id", ondelete="SET NULL"), nullable=True)  # the data this chat is about
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+    messages: Mapped[list["AssistantMessage"]] = relationship(back_populates="conversation", cascade="all, delete-orphan", order_by="AssistantMessage.id")
+
+
+class AssistantMessage(Base):
+    __tablename__ = "assistant_messages"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    conversation_id: Mapped[int] = mapped_column(ForeignKey("assistant_conversations.id", ondelete="CASCADE"), index=True)
+    role: Mapped[str] = mapped_column(String(20))
+    content: Mapped[str] = mapped_column(Text)
+    payload: Mapped[dict] = mapped_column(JSON, default=dict)   # tool used, UI actions, charts, links, pending action
+    request_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)   # a repeated request is rejected, never run twice
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    conversation: Mapped[AssistantConversation] = relationship(back_populates="messages")
+
+
+class AssistantAction(Base):
+    """Something the Pilot proposed that changes data. It runs only after the user confirms, and the server (not the model) decides that."""
+
+    __tablename__ = "assistant_actions"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    conversation_id: Mapped[int] = mapped_column(ForeignKey("assistant_conversations.id", ondelete="CASCADE"), index=True)
+    tool: Mapped[str] = mapped_column(String(60))
+    args: Mapped[dict] = mapped_column(JSON, default=dict)
+    summary: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(20), default="pending")   # pending | done | cancelled | expired | failed
+    result: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

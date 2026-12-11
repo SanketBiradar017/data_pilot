@@ -34,11 +34,11 @@ from reportlab.platypus import (
 
 from backend.app.services.business_report import Fmt, build_business_report, human
 
-ACCENT, ACCENT_HEX = colors.HexColor("#1f4e79"), "#1f4e79"
-MUTED_HEX, BAD_HEX, GOOD_HEX, WARN_HEX = "#b7c3d3", "#c0392b", "#15803d", "#b45309"
-INK, SOFT, LINE, TINT = colors.HexColor("#111827"), colors.HexColor("#6b7280"), colors.HexColor("#d9dee6"), colors.HexColor("#f3f6fa")
+ACCENT, ACCENT_HEX = colors.HexColor("#966418"), "#966418"   # amber, as in the app
+MUTED_HEX, BAD_HEX, GOOD_HEX, WARN_HEX = "#e6dcc6", "#b8403c", "#15803d", "#b45309"
+INK, SOFT, LINE, TINT = colors.HexColor("#261f16"), colors.HexColor("#706658"), colors.HexColor("#ede5d5"), colors.HexColor("#faf4e8")
 TONE = {"good": colors.HexColor(GOOD_HEX), "bad": colors.HexColor(BAD_HEX), "neutral": ACCENT}
-PRIO = {"High": colors.HexColor("#b91c1c"), "Medium": colors.HexColor("#b45309"), "Low": colors.HexColor("#1f4e79")}
+PRIO = {"High": colors.HexColor("#b91c1c"), "Medium": colors.HexColor("#b45309"), "Low": colors.HexColor("#706658")}
 PAGE_W = A4[0]
 MARGIN = 1.8 * cm
 W = PAGE_W - 2 * MARGIN
@@ -75,7 +75,7 @@ def chart_png(spec: dict, fmt: Fmt | None = None, highlight: bool = True) -> byt
             ax.margins(x=0.14)
         elif t == "pie":
             vals = pd.to_numeric(data[ys[0]], errors="coerce").fillna(0)
-            cols = [ACCENT_HEX, "#4f81b5", "#7fa6cf", "#a9c3de", MUTED_HEX, "#d7dee8"] * 4
+            cols = [ACCENT_HEX, "#b88228", "#d4a046", "#e8c98a", MUTED_HEX, "#f3ecd9"] * 4
             wedges, _ = ax.pie(vals, startangle=90, counterclock=False, colors=cols[: len(vals)], wedgeprops={"width": 0.42, "edgecolor": "white"})
             tot = vals.sum() or 1
             ax.legend(wedges, [f"{str(k)[:22]}  {val / tot * 100:.0f}%" for k, val in zip(data[x], vals, strict=False)], loc="center left", bbox_to_anchor=(1.0, 0.5), fontsize=8, frameon=False)
@@ -84,7 +84,7 @@ def chart_png(spec: dict, fmt: Fmt | None = None, highlight: bool = True) -> byt
             for i, y in enumerate(ys):
                 v = pd.to_numeric(data[y], errors="coerce")
                 fc = y == "forecast"
-                ax.plot(xs, v, ls="--" if fc else "-", lw=2, color=MUTED_HEX if fc else (ACCENT_HEX if i == 0 else "#7fa6cf"), label="Forecast" if fc else human(y))
+                ax.plot(xs, v, ls="--" if fc else "-", lw=2, color=MUTED_HEX if fc else (ACCENT_HEX if i == 0 else "#d4a046"), label="Forecast" if fc else human(y))
             v0 = pd.to_numeric(data[ys[0]], errors="coerce")
             if highlight and v0.notna().any():
                 pk, last = int(v0.idxmax()), int(v0.last_valid_index())
@@ -106,7 +106,7 @@ def chart_png(spec: dict, fmt: Fmt | None = None, highlight: bool = True) -> byt
             cols = [(ACCENT_HEX if i == lead else MUTED_HEX) if highlight and len(d) > 1 else ACCENT_HEX for i in range(len(d))]
             if len(ys) > 1:
                 w = 0.8 / len(ys)
-                pal = [ACCENT_HEX, "#7fa6cf", MUTED_HEX, "#d97706"]
+                pal = [ACCENT_HEX, "#d4a046", MUTED_HEX, "#d97706"]
                 for j, y in enumerate(ys[:4]):
                     ax.bar([i + j * w for i in range(len(d))], pd.to_numeric(d[y], errors="coerce"), w, label=human(y), color=pal[j])
                 ax.set_xticks([i + 0.4 - w / 2 for i in range(len(d))])

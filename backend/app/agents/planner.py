@@ -4,15 +4,16 @@ from backend.app.agents.state import AnalystState, RunContext
 from backend.app.analytics.llm import llm_complete
 from backend.app.analytics.question import clarification, prepare
 
-ANALYSIS_STEPS = ["sql", "analytics", "root_cause", "scenario", "forecast", "discovery", "executive", "business", "quality", "research", "visualization"]
-AUTOPILOT = ["quality", "analytics", "discovery", "business", "root_cause", "executive", "visualization"]
-SPECIAL = ("root_cause", "scenario", "forecast", "discovery", "executive", "quality")
+ANALYSIS_STEPS = ["sql", "analytics", "rca", "root_cause", "scenario", "forecast", "discovery", "executive", "business", "quality", "research", "visualization"]
+AUTOPILOT = ["quality", "analytics", "discovery", "business", "root_cause", "rca", "executive", "visualization"]
+SPECIAL = ("rca", "root_cause", "scenario", "forecast", "discovery", "executive", "quality")
 
 _RULES = [
-    ("autopilot", r"analy[sz]e (?:my|the|this|our) (?:data|dataset|file)|autonomous|full (?:analysis|investigation)|auto(?:matic)? analysis|investigate (?:my|the|this) (?:data|dataset)|analy[sz]e everything"),
+    ("autopilot", r"analy[sz]e (?:my|the|this|our) (?:data|dataset|file)|autonomous (?:data )?analy\w+|full (?:analysis|investigation)|auto(?:matic)? analysis|investigate (?:my|the|this) (?:data|dataset)|analy[sz]e everything"),
     ("scenario", r"what if|what happens|scenario|simulate|suppose|assuming|if (?:we |our |the )?(?:product |selling )?(?:prices?|costs?|volume|demand|sales)"),
     ("forecast", r"forecast|predict|projection|project(?:ed|ion)s?\b|next (?:\d+ )?(?:day|week|month|quarter|year)s?\b|\bfuture\b|outlook|\d+ (?:day|week|month|quarter|year)s? (?:ahead|from now)"),
     ("executive", r"executive summary|management summary|board summary|summari[sz]e (?:the )?(?:business|performance)|how is (?:the )?business|overall performance"),
+    ("rca", r"autonomous (?:root|investigation)|root[- ]cause (?:analysis|investigation)|investigate (?:what|which|the (?:drop|decline|fall|change|increase|rise))|what (?:has )?changed|which kpis? (?:changed|moved)|detect (?:any |the )?(?:changes?|anomal\w+)|find (?:the )?(?:cause|reason|driver)s?|diagnos\w+|what(?:'s| is) going on"),
     ("root_cause", r"\bwhy\b|root cause|what (?:caused|drove|led to|explains)|reason (?:for|behind)|how come"),
     ("quality", r"data quality|quality of|missing (?:values?|data)|duplicate|null values|how clean|dirty data|messy data"),
     ("discovery", r"discover|interesting|anything (?:unusual|notable|important)|what should i know|key insights?|surpris|find patterns|hidden"),
@@ -36,11 +37,13 @@ def plan_question(question: str, ctx: RunContext) -> dict:
         from backend.app.analytics.roles import detect_roles
 
         r = detect_roles(ctx.tables[ctx.primary])
-        steps = [s for s in AUTOPILOT if s != "root_cause" or (r["date"] and r["revenue"])]
+        steps = [s for s in AUTOPILOT if s not in ("root_cause", "rca") or (r["date"] and r["revenue"])]
         return {"intents": intents, "steps": steps, "rationale": "Autonomous analysis: quality, statistics, insights, business questions, root cause, executive summary."}
     special = [x for x in SPECIAL if x in intents] if has_tables else []
     if "root_cause" in special and "scenario" in special:
         special.remove("root_cause")
+    if "rca" in special and "root_cause" in special:   # a specific "why did X fall in July" is the manual tool; open-ended phrasing is the autonomous one
+        special.remove("rca" if not re.search(r"autonom|automatic|which kpi|what changed|detect|diagnos", q) else "root_cause")
     if "forecast" in special and ("scenario" in special or "root_cause" in special):
         special.remove("forecast")  # "what if prices rise next year" is a scenario; "why did it fall" explains the past
     if special:

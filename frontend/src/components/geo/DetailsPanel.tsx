@@ -52,11 +52,11 @@ export function DetailsPanel({ open, onToggle, summary, title, level, numMode, f
   return (
     <>
       <button onClick={onToggle} aria-label={open ? "Collapse details panel" : "Expand details panel"} aria-expanded={open}
-        className={clsx("absolute top-4 z-30 rounded-lg border border-slate-200 bg-white/95 p-2 shadow-card backdrop-blur transition-all duration-300 hover:bg-slate-50 dark:border-white/10 dark:bg-ink-900/95 dark:hover:bg-ink-800", open ? "right-[calc(min(22rem,88vw)+1.5rem)]" : "right-4")}>
+        className={clsx("absolute top-4 z-30 rounded-lg border border-slate-200 bg-white/95 p-2 shadow-card transition-all duration-300 hover:bg-slate-50 dark:border-white/10 dark:bg-ink-900/95 dark:hover:bg-ink-800", open ? "right-[calc(min(22rem,88vw)+1.5rem)]" : "right-4")}>
         {open ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
       </button>
       <aside aria-label="Region details" aria-hidden={!open}
-        className={clsx("absolute inset-y-4 right-4 z-20 flex w-[min(22rem,88vw)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white/95 shadow-pop backdrop-blur-md transition-all duration-300 dark:border-white/10 dark:bg-ink-900/95",
+        className={clsx("absolute inset-y-4 right-4 z-20 flex w-[min(22rem,88vw)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white/95 shadow-pop transition-all duration-300 dark:border-white/10 dark:bg-ink-900/95",
           open ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-[110%] opacity-0")}>
         <header className="border-b border-slate-100 px-5 py-4 dark:border-white/5">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">{focus ? "City" : level === "world" ? "Worldwide" : level}</p>

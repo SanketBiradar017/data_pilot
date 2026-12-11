@@ -12,6 +12,7 @@ from backend.app.analytics.facts import FactBook
 from backend.app.analytics.forecast import run_forecast
 from backend.app.analytics.nl2sql import parse_spec
 from backend.app.analytics.question import _match_cols, describe_filters
+from backend.app.analytics.rca import Budget, run_rca
 from backend.app.analytics.roles import detect_roles, is_additive
 from backend.app.analytics.root_cause import parse_question, run_root_cause
 from backend.app.analytics.scenario import run_scenarios
@@ -41,6 +42,32 @@ def root_cause_node(state: AnalystState, ctx: RunContext):
                f"{len(res['factors'])} contributing factor(s); {sum(v['verified'] for v in ver.values())}/{len(ver)} facts verified")
     return {"root_cause": {**res, "story": story}, "facts": res["facts"], "verification": ver, "statements": _tag(story["statements"], "root_cause"),
             "charts": res["charts"]}, summary
+
+
+def rca_node(state: AnalystState, ctx: RunContext):
+    """Autonomous root cause agent: finds KPI changes itself, tests explanations, verifies every number, scores confidence.
+    It reports contribution and association, never cause, and runs inside a fixed time / hypothesis / SQL budget."""
+    table = ctx.primary
+    df = ctx.tables[table]
+    roles = detect_roles(df)
+    hint = parse_question(state["question"], df, roles)
+    key = {"profit": "profit", roles["revenue"]: roles["revenue"], roles["cost"]: roles["cost"], roles["quantity"]: roles["quantity"]}.get(hint.get("metric"))
+    res = run_rca(df, table, ctx.table_labels.get(table, table), _mode(ctx), metric=key if state.get("plan", {}).get("intents") and "autopilot" not in state["plan"]["intents"] else None, budget=Budget(max_seconds=15.0))
+    if res["status"] != "ok":
+        raise ValueError(res["message"])
+    lead = [st for inv in res["investigations"] for st in inv["statements"]]
+    sts = _tag(lead or [stmt(res["headline"], [], "finding")], "rca")
+    charts = []
+    for inv in res["investigations"][:1]:
+        wf = next(iter(inv["charts"]["waterfalls"].values()), None)
+        if wf:   # shown as a signed bar chart of contributions, like the existing root-cause chart
+            charts.append({"type": "bar", "title": wf["title"], "x": "label", "y": ["variance"], "signed": True,
+                           "data": [{"label": r["label"], "variance": r["value"]} for r in wf["data"] if r["kind"] == "delta"]})
+    stored = {k: v for k, v in res.items() if k not in ("facts", "verification", "statements")}
+    n_find = sum(len(i["findings"]) for i in res["investigations"])
+    return {"rca": stored, "facts": res["facts"], "verification": res["verification"], "statements": sts, **({"charts": list(state.get("charts", [])) + charts} if charts else {})}, (
+        f"{res['scan']['notable']} notable change(s) among {len(res['scan']['changes'])} KPIs; {len(res['investigations'])} investigated; {n_find} finding(s); "
+        f"{sum(1 for v in res['verification'].values() if v.get('verified'))}/{len(res['verification'])} numbers verified; {res['budget']['elapsed_seconds']}s")
 
 
 def discovery_node(state: AnalystState, ctx: RunContext):
@@ -160,7 +187,7 @@ def story_node(state: AnalystState, ctx: RunContext):
     sts, dropped = finalize(state.get("statements", []), ver, state.get("facts", []))
     if not sts:
         return {"story": {}}, "No analytical statements to narrate"
-    order = ["executive", "business", "quality", "root_cause", "scenario", "discovery"]
+    order = ["executive", "business", "quality", "root_cause", "rca", "scenario", "discovery"]
     sts.sort(key=lambda s: order.index(s["source"]) if s["source"] in order else 9)
     # re-number fact references as footnotes, in order of first use
     foot: dict[str, int] = {}
@@ -172,6 +199,8 @@ def story_node(state: AnalystState, ctx: RunContext):
                   "op": facts_by[fid].get("op"), "inputs": facts_by[fid].get("inputs"), "estimate": bool(facts_by[fid].get("estimate")), "verified": ver.get(fid, {}).get("verified"),
                   "detail": ver.get(fid, {}).get("detail")} for fid, n in foot.items() if fid in facts_by]
     recs = (state.get("quality_report") or {}).get("recommendations", []) + (state.get("root_cause") or {}).get("story", {}).get("recommendations", []) + [r["text"] for r in (state.get("executive") or {}).get("recommendations", [])][:5] + (state.get("business") or {}).get("recommendations", [])
+    for inv in (state.get("rca") or {}).get("investigations", [])[:1]:
+        recs += [r["text"] for r in inv["recommendations"][:2] if r["text"] not in recs]
     if not recs and state.get("discovery"):
         recs = [f"Look into: {i['title']}" for i in state["discovery"]["insights"] if i["severity"] in ("high", "medium")][:4]
     narrative = polish(text, footnotes) if text else ""

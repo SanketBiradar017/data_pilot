@@ -84,7 +84,7 @@ export default function Login() {
 
         <div className="animate-fadeUp mx-auto w-full max-w-md [animation-delay:150ms]">
           <div>
-            <div className="auth-card rounded-2xl border border-white/10 shadow-[0_20px_50px_-20px_rgba(0,0,0,.6)]">
+            <div className="auth-card rounded-2xl border border-white/10 shadow-card">
               <div key={shake} className={`auth-inner rounded-2xl bg-ink-900 p-8 sm:p-9 ${shake ? "shake" : ""}`}>
                 {done ? (
                   <div className="flex flex-col items-center py-14 text-center">

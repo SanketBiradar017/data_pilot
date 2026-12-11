@@ -6,6 +6,7 @@ from backend.app.api.v1 import (
     admin_billing,
     advanced,
     analyses,
+    assistant,
     auth,
     billing,
     chat,
@@ -34,6 +35,7 @@ api_router.include_router(intelligence.router, prefix="/intelligence", tags=["AI
 api_router.include_router(geo_revenue.router, prefix="/geo-revenue", tags=["Global revenue"])
 api_router.include_router(sql.router, prefix="/sql", tags=["SQL"], dependencies=[Depends(require_feature("sql_analysis"))])
 api_router.include_router(analyses.router, prefix="/analyses", tags=["Analyses"])
+api_router.include_router(assistant.router, prefix="/assistant", tags=["AI Pilot"])
 api_router.include_router(chat.router, prefix="/chat", tags=["Chat"], dependencies=[Depends(require_feature("ai_chat"))])
 api_router.include_router(reports.router, prefix="/reports", tags=["Reports"])
 api_router.include_router(dashboard.router, prefix="/dashboard", tags=["Dashboard"])

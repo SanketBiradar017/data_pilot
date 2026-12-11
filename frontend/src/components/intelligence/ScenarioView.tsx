@@ -36,7 +36,7 @@ export function ScenarioView({ r }: { r: ScenarioResult }) {
                 {r.scenarios.map((s, i) => {
                   const est = v(s.facts[k]); const base = v(r.observed[k]);
                   const d = est != null && base != null ? est - base : null; const pct = d != null && base ? (d / Math.abs(base)) * 100 : null;
-                  return <td key={i} className="td text-right tabular-nums" style={{ background: "repeating-linear-gradient(135deg, transparent 0 6px, rgb(var(--chart-warn) / .07) 6px 12px)" }}>
+                  return <td key={i} className="td text-right tabular-nums" style={{ background: "rgb(var(--chart-warn) / .07)" }}>
                     <span className="font-semibold">{show(est, kind)}</span>
                     {d != null && kind === "money" && <span className={`ml-2 text-xs ${d < 0 ? "text-red-600" : "text-emerald-600"}`}>{d > 0 ? "+" : ""}{fmt(d)} ({pct == null ? "—" : `${pct > 0 ? "+" : ""}${pct.toFixed(1)}%`})</span>}
                     {d != null && kind === "pct" && <span className={`ml-2 text-xs ${d < 0 ? "text-red-600" : "text-emerald-600"}`}>{d > 0 ? "+" : ""}{d.toFixed(1)} pts</span>}</td>;

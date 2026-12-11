@@ -21,6 +21,7 @@ from backend.app.agents.intelligence_agents import (
     executive_node,
     forecast_node,
     quality_node,
+    rca_node,
     root_cause_node,
     scenario_node,
     story_node,
@@ -32,7 +33,7 @@ from backend.app.agents.state import AnalystState, RunContext
 NODES = {"planner": planner_node, "ingestion": ingestion_node, "profiler": profiler_node,
          "cleaning": cleaning_node, "sql": sql_node, "analytics": analytics_node, "research": research_node,
          "visualization": visualization_node, "validation": validation_node, "report": report_node,
-         "root_cause": root_cause_node, "scenario": scenario_node, "discovery": discovery_node, "executive": executive_node, "quality": quality_node, "forecast": forecast_node, "business": business_node, "story": story_node}
+         "root_cause": root_cause_node, "rca": rca_node, "scenario": scenario_node, "discovery": discovery_node, "executive": executive_node, "quality": quality_node, "forecast": forecast_node, "business": business_node, "story": story_node}
 
 
 def next_analysis_step(state: AnalystState) -> str:

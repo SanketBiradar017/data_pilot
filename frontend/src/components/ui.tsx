@@ -20,7 +20,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function Card({ title, action, children, className, pad = true }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; pad?: boolean }) {
   return (
-    <section className={clsx("card animate-fadeUp transition-shadow duration-300 hover:shadow-pop", className)}>
+    <section className={clsx("card animate-fadeUp ", className)}>
       {(title || action) && (
         <header className="flex items-center justify-between border-b border-slate-100 px-5 py-3 dark:border-white/5">
           <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">{title}</h2>
@@ -40,7 +40,7 @@ export function Stat({ label, value, hint, icon: Icon, tone = "brand" }: { label
         <p className="text-sm text-slate-500 dark:text-slate-400">{label}</p>
         {Icon && <span className={clsx("rounded-lg p-2", tones[tone])}><Icon className="h-4 w-4" /></span>}
       </div>
-      <p className="mt-2 text-3xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white">{typeof value === "number" ? <CountUp value={value} /> : value}</p>
+      <p className="mt-2 font-display text-4xl font-bold leading-tight text-slate-900">{typeof value === "number" ? <CountUp value={value} /> : value}</p>
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
     </div>
   );

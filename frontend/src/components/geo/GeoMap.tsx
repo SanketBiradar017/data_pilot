@@ -232,13 +232,13 @@ function GeoMapInner({ level, nav, mode, numMode, world, states, regions, childL
         </g>
       </svg>
 
-      <div className="absolute bottom-4 left-4 flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white/90 shadow-card backdrop-blur dark:border-white/10 dark:bg-ink-900/90">
+      <div className="absolute bottom-4 left-4 flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white/90 shadow-card dark:border-white/10 dark:bg-ink-900/90">
         <button className="p-2 hover:bg-slate-100 dark:hover:bg-white/10" onClick={() => zoomBy(1.6)} aria-label="Zoom in"><Plus className="h-4 w-4" /></button>
         <button className="border-t border-slate-200 p-2 hover:bg-slate-100 dark:border-white/10 dark:hover:bg-white/10" onClick={() => zoomBy(1 / 1.6)} aria-label="Zoom out"><Minus className="h-4 w-4" /></button>
       </div>
 
       {hover && (
-        <div className="pointer-events-none absolute z-20 w-56 rounded-lg border border-slate-200 bg-white/95 p-3 text-xs shadow-pop backdrop-blur dark:border-white/10 dark:bg-ink-900/95"
+        <div className="pointer-events-none absolute z-20 w-56 rounded-lg border border-slate-200 bg-white/95 p-3 text-xs shadow-pop dark:border-white/10 dark:bg-ink-900/95"
           style={{ left: Math.min(hover.x + 14, size.w - 232), top: Math.min(hover.y + 14, size.h - 150) }}>
           <p className="mb-1.5 text-sm font-semibold text-slate-900 dark:text-white">{hover.name}</p>
           {hover.r ? (<dl className="space-y-1 tabular-nums">

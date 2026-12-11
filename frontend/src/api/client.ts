@@ -1,4 +1,5 @@
-const BASE = "/api/v1";
+export const API_BASE = "/api/v1";
+const BASE = API_BASE;
 const TOKEN_KEY = "datapilot.token";
 
 export const tokenStore = {

@@ -154,7 +154,7 @@ def _recommendations(state: AnalystState) -> list[str]:
 
 
 _SECTIONS = [("executive", "Executive summary"), ("business", "Business findings"), ("quality", "Data quality"),
-             ("root_cause", "Why performance changed"), ("discovery", "Other insights worth a look")]
+             ("root_cause", "What changed, and where"), ("rca", "Autonomous investigation"), ("discovery", "Other insights worth a look")]
 _STAT_KINDS = {"trend": "Trends", "anomaly": "Anomalies and unusual values", "correlation": "Relationships", "comparison": "Group differences", "concentration": "Concentration"}
 
 
@@ -177,7 +177,7 @@ def _autopilot(state: AnalystState, ctx: RunContext, story: dict, kpis: list) ->
     prim = ctx.primary
     prof = (state.get("profile") or {}).get("tables", {}).get(prim, {})
     qual = (state.get("quality") or {}).get("tables", {}).get(prim, {})
-    ran = [a for a in ("quality", "analytics", "discovery", "business", "root_cause", "executive") if a in state.get("completed", [])]
+    ran = [a for a in ("quality", "analytics", "discovery", "business", "root_cause", "rca", "executive") if a in state.get("completed", [])]
     head = [f"Analysed {prof.get('rows', 0):,} rows and {prof.get('columns', 0)} columns" + (f" (data quality {qual.get('score')}/100)" if qual.get("score") is not None else "") + f": {n_find} finding(s), every calculation re-checked."]
     top = [f["text"] for f in biz.get("findings", []) if f["severity"] == "high"][:2]
     if top:
@@ -241,6 +241,7 @@ def report_node(state: AnalystState, ctx: RunContext):
         "quality": qual, "validation": val, "story": story or None,
         "quality_report": state.get("quality_report") or None,
         "root_cause": state.get("root_cause") or None,
+        "rca": state.get("rca") or None,
         "scenario": state.get("scenario") or None,
         "discovery": state.get("discovery") or None,
         "executive": state.get("executive") or None, "forecast": state.get("forecast") or None,

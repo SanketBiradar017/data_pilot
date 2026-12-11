@@ -31,7 +31,7 @@ AGENT_LABELS = {
     "cleaning": "Data Cleaning Agent", "sql": "SQL Agent", "analytics": "Analytics Agent",
     "research": "Research Agent", "visualization": "Visualization Agent",
     "validation": "Validation Agent", "report": "Report Generation Agent",
-    "root_cause": "Root Cause Agent", "scenario": "Scenario Agent", "discovery": "Insight Discovery Agent", "executive": "Executive Summary Agent", "story": "Storytelling Agent", "quality": "Data Quality Agent", "forecast": "Forecast Agent", "business": "Business Insight Agent",
+    "root_cause": "Root Cause Agent", "rca": "Autonomous Root Cause Agent", "scenario": "Scenario Agent", "discovery": "Insight Discovery Agent", "executive": "Executive Summary Agent", "story": "Storytelling Agent", "quality": "Data Quality Agent", "forecast": "Forecast Agent", "business": "Business Insight Agent",
 }
 
 

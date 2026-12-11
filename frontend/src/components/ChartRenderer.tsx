@@ -1,5 +1,5 @@
 import { Download } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, LineChart, Pie, PieChart, ReferenceLine, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis } from "recharts";
 import { histogramBins } from "../lib/histogram";
 import { axisWidth, formatCount, formatNumber, useNumFmt } from "../lib/numfmt";
@@ -37,8 +37,6 @@ function Heatmap({ spec }: { spec: ChartSpec }) {
 }
 
 export function ChartRenderer({ spec, height = 260 }: { spec: ChartSpec; height?: number }) {
-  const [, force] = useState(0);
-  useEffect(() => { const f = () => force((n) => n + 1); window.addEventListener("datapilot:theme", f); return () => window.removeEventListener("datapilot:theme", f); }, []);
   const { mode } = useNumFmt();                 // re-render when the number format changes
   const [hidden, setHidden] = useState<string[]>([]);
   const ref = useRef<HTMLDivElement>(null);

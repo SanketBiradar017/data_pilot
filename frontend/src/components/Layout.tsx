@@ -8,7 +8,8 @@ import { useAuth } from "../lib/auth";
 import { usePlatform } from "../lib/platform";
 import type { BillingMe } from "../lib/types";
 import { ADMIN_NAV } from "../pages/admin/nav";
-import { ThemeToggle } from "./ThemeToggle";
+import { PilotLauncher, PilotPanel, Plane } from "./pilot/PilotPanel";
+import { PilotProvider, usePilot } from "./pilot/PilotProvider";
 
 const NAV: { to: string; label: string; icon: typeof Database; end?: boolean; feature?: string }[] = [
   { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
@@ -26,7 +27,12 @@ const NAV: { to: string; label: string; icon: typeof Database; end?: boolean; fe
 ];
 
 export default function Layout() {
+  return <PilotProvider><LayoutInner /></PilotProvider>;
+}
+
+function LayoutInner() {
   const { user, logout } = useAuth();
+  const pilot = usePilot();
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   const platform = usePlatform();
@@ -38,7 +44,7 @@ export default function Layout() {
   const link = (to: string, label: string, Icon: typeof Database, end?: boolean) => (
     <NavLink key={to} to={to} end={end} onClick={() => setOpen(false)}
       className={({ isActive }) => clsx("group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200",
-        isActive ? "bg-white/10 text-white" : "text-white/65 hover:bg-white/5 hover:text-white")}>
+        isActive ? "bg-side-fg/10 text-side-fg" : "text-side-fg/70 hover:bg-side-fg/5 hover:text-side-fg")}>
       <Icon className="h-4 w-4 transition-transform group-hover:scale-110" /> {label}
     </NavLink>
   );
@@ -48,37 +54,40 @@ export default function Layout() {
   const nav = (
     <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-4" aria-label="Main">
       {inAdmin ? (<>
-        <NavLink to="/" onClick={() => setOpen(false)} className="mb-2 flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-white/60 hover:bg-white/5 hover:text-white"><ArrowLeft className="h-3.5 w-3.5" /> Back to app</NavLink>
-        <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-white/40">Admin</p>
+        <NavLink to="/" onClick={() => setOpen(false)} className="mb-2 flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-side-fg/60 hover:bg-side-fg/5 hover:text-side-fg"><ArrowLeft className="h-3.5 w-3.5" /> Back to app</NavLink>
+        <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-side-fg/45">Admin</p>
         {ADMIN_NAV.map((n) => link(`/admin/${n.slug}`, n.label, n.icon))}
       </>) : (<>
       {items.map((n) => (
         <NavLink key={n.to} to={n.to} end={n.end} onClick={() => setOpen(false)}
           className={({ isActive }) => clsx("group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200",
-            isActive ? "bg-white/10 text-white" : "text-white/65 hover:bg-white/5 hover:text-white")}>
+            isActive ? "bg-side-fg/10 text-side-fg" : "text-side-fg/70 hover:bg-side-fg/5 hover:text-side-fg")}>
           <n.icon className="h-4 w-4 transition-transform group-hover:scale-110" /> {n.label}
         </NavLink>
       ))}
-      {isAdmin && <><div className="my-2 border-t border-white/10" />{link("/admin/overview", "Super admin", ShieldCheck)}</>}
+      <button type="button" onClick={() => { pilot.setOpen(!pilot.open); setOpen(false); }} aria-pressed={pilot.open}
+        className={clsx("group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200", pilot.open ? "bg-side-fg/10 text-side-fg" : "text-side-fg/70 hover:bg-side-fg/5 hover:text-side-fg")}>
+        <Plane className="pilot-plane-nav" /> AI Pilot <span className="ml-auto rounded-full bg-brand-600 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-white">new</span>
+      </button>
+      {isAdmin && <><div className="my-2 border-t border-side-fg/10" />{link("/admin/overview", "Super admin", ShieldCheck)}</>}
       </>)}
     </nav>
   );
 
   return (
     <div className="flex h-full">
-      <aside className={clsx("fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-side transition-transform lg:static lg:translate-x-0 dark:border-r dark:border-white/10", open ? "translate-x-0" : "-translate-x-full")}>
+      <aside className={clsx("fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-side transition-transform lg:static lg:translate-x-0 border-r border-slate-200 dark:border-white/10", open ? "translate-x-0" : "-translate-x-full")}>
         <div className="flex h-16 items-center gap-2.5 px-5">
           <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-brand-600">{platform.logo_url ? <img src={platform.logo_url} alt="" className="h-full w-full object-cover" /> : <BarChart3 className="h-4 w-4 text-white" />}</span>
-          <span className="truncate text-lg font-semibold tracking-tight text-white">{platform.app_name}</span>
-          <button className="ml-auto text-white/60 lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu"><X className="h-5 w-5" /></button>
+          <span className="truncate text-lg font-semibold tracking-tight text-side-fg">{platform.app_name}</span>
+          <button className="ml-auto text-side-fg/60 lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu"><X className="h-5 w-5" /></button>
         </div>
         {nav}
-        <div className="border-t border-white/10 p-3">
+        <div className="border-t border-side-fg/10 p-3">
           <div className="flex items-center gap-3 rounded-lg px-2 py-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-sm font-semibold text-white">{(user?.name || user?.email || "?")[0].toUpperCase()}</span>
-            <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-white">{user?.name}</p><p className="truncate text-xs text-white/60">{user?.email}</p></div>
-            <ThemeToggle className="text-white/60 hover:text-white" />
-            <button onClick={logout} className="rounded p-1.5 text-white/60 hover:bg-white/10 hover:text-white" aria-label="Sign out"><LogOut className="h-4 w-4" /></button>
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-side-fg">{user?.name}</p><p className="truncate text-xs text-side-fg/60">{user?.email}</p></div>
+            <button onClick={logout} className="rounded p-1.5 text-side-fg/60 hover:bg-side-fg/10 hover:text-side-fg" aria-label="Sign out"><LogOut className="h-4 w-4" /></button>
           </div>
         </div>
       </aside>
@@ -96,6 +105,8 @@ export default function Layout() {
           <main className="min-h-0 flex-1 overflow-y-auto"><div key={pathname} className="page-enter w-full max-w-[1680px] px-4 py-6 sm:px-8 sm:py-8"><Outlet /></div></main>
         )}
       </div>
+      <PilotLauncher />
+      <PilotPanel />
     </div>
   );
 }

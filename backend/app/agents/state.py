@@ -33,6 +33,7 @@ class AnalystState(TypedDict, total=False):
     statements: Annotated[list[dict], operator.add]     # story sentences, each citing fact ids
     verification: Annotated[dict, _merge]               # fact id -> {verified, detail}; merged across agents
     root_cause: dict
+    rca: dict                        # autonomous root cause investigation
     scenario: dict
     discovery: dict
     executive: dict

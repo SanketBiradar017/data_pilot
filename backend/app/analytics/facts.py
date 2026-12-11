@@ -43,6 +43,7 @@ OPS = {
     "volume_effect": lambda r0, q0, q1: (q1 - q0) * r0 / q0 if q0 else None,
     "price_effect": lambda r0, q0, r1, q1: r1 - q1 * r0 / q0 if q0 else None,
     "scale": lambda a, k: a * k,
+    "mul": lambda a, b: a * b,
     # scenario ESTIMATES (assumption-driven, never observed data); p, v, c, phi in percent, e = elasticity
     "scn_revenue": lambda rm, ro, p, v, e: rm * (1 + p / 100) * max(0.0, (1 + v / 100) * (1 + e * p / 100)) + ro,
     "scn_quantity": lambda qm, qo, p, v, e: qm * max(0.0, (1 + v / 100) * (1 + e * p / 100)) + qo,
@@ -87,7 +88,7 @@ class FactBook:
     def text(self, fid: str, signed: bool = False) -> str:
         f = self.get(fid)
         v = f["value"]
-        if v is None:
+        if v is None or v != v:      # undefined (or NaN from a degenerate calculation): say so instead of crashing
             return "n/a"
         if f["unit"] == "pct":
             return f"{v:+.1f}%" if signed else f"{v:.1f}%"

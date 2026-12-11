@@ -1,58 +1,40 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { brandScale, contrast, currentAccentHex, hexToRgb, isCustomBrand, LEGACY_DEFAULT } from "./brand";
 import { C, series } from "./chartTheme";
-import { isDark, nextTheme, resolveTheme, storedTheme, THEMES } from "./theme";
+import { activeTheme } from "./theme";
 
-const store = (v: string | null) => vi.stubGlobal("localStorage", { getItem: () => v, setItem: () => undefined });
-const os = (dark: boolean) => vi.stubGlobal("window", { matchMedia: () => ({ matches: dark }) });
-afterEach(() => vi.unstubAllGlobals());
+const WHITE: [number, number, number] = [255, 255, 255];
+const rgb = (s: string) => s.split(" ").map(Number) as [number, number, number];
 
-describe("themes", () => {
-  it("offers System, Light, Warm and Dark", () => expect(THEMES.map((t) => t.id)).toEqual(["system", "light", "warm", "dark"]));
-  it("the toggle cycles light -> warm -> dark -> light", () => {
-    expect(nextTheme("light")).toBe("warm");
-    expect(nextTheme("warm")).toBe("dark");
-    expect(nextTheme("dark")).toBe("light");
-  });
-  it("reads a saved choice and ignores unknown values", () => {
-    for (const t of ["light", "warm", "dark", "system"]) { store(t); expect(storedTheme()).toBe(t); }
-    store("neon"); expect(storedTheme()).toBe("system");
-    store(null); expect(storedTheme()).toBe("system");
-  });
-  it("System follows the operating system; explicit choices never change", () => {
-    os(true); expect(resolveTheme("system")).toBe("dark"); expect(isDark("system")).toBe(true);
-    os(false); expect(resolveTheme("system")).toBe("light"); expect(isDark("system")).toBe(false);
-    expect(resolveTheme("warm")).toBe("warm"); expect(isDark("warm")).toBe(false); expect(isDark("dark")).toBe(true);
-  });
+describe("theme", () => {
+  it("there is one theme: light (Warm Cream + Amber)", () => expect(activeTheme()).toBe("light"));
 });
 
 describe("admin brand colour", () => {
-  const WHITE: [number, number, number] = [255, 255, 255];
-  const rgb = (s: string) => s.split(" ").map(Number) as [number, number, number];
-  it("the former indigo default no longer overrides themes", () => {
+  it("the former indigo default no longer overrides the theme", () => {
     expect(isCustomBrand(LEGACY_DEFAULT)).toBe(false);
     expect(isCustomBrand("#6366F1")).toBe(false);
     expect(isCustomBrand("")).toBe(false);
     expect(isCustomBrand("red")).toBe(false);
-    expect(isCustomBrand("#0f766e")).toBe(true);
+    expect(isCustomBrand("#966418")).toBe(true);
   });
-  it.each(["#f5c518", "#ffffff", "#00ff00", "#3b82f6", "#0f766e", "#000000", "#ff00ff"])("%s becomes a scale where white button text is readable (AA)", (hex) => {
-    for (const dark of [false, true]) {
-      const s = brandScale(hex, dark);
-      expect(contrast(WHITE, rgb(s["--brand-600"]))).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(WHITE, rgb(s["--brand-700"]))).toBeGreaterThanOrEqual(4.5);
-    }
+  it.each(["#f5c518", "#ffffff", "#00ff00", "#3b82f6", "#b88228", "#966418", "#000000", "#ff00ff"])("%s becomes a scale where white text on the fill is readable (AA)", (hex) => {
+    const s = brandScale(hex);
+    expect(contrast(WHITE, rgb(s["--brand-600"]))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(WHITE, rgb(s["--brand-700"]))).toBeGreaterThanOrEqual(4.5);
+    expect(s["--on-brand"]).toBe("255 255 255");
   });
-  it("brand-coloured text is readable on the dark surface", () => {
-    for (const hex of ["#f5c518", "#0f766e", "#3b82f6", "#7c2d12"]) expect(contrast(rgb(brandScale(hex, true)["--brand-400"]), [20, 20, 21])).toBeGreaterThanOrEqual(4.5);
+  it("the amber icon colour is darkened for fills, because white on it is only 3.4:1", () => {
+    expect(contrast(WHITE, hexToRgb("#b88228"))).toBeLessThan(4.5);
+    expect(contrast(WHITE, rgb(brandScale("#b88228")["--brand-600"]))).toBeGreaterThanOrEqual(4.5);
   });
-  it("hover (700) is darker than the resting colour (600)", () => {
-    const s = brandScale("#0f766e", false);
+  it("hover (700) is darker than rest (600)", () => {
+    const s = brandScale("#b88228");
     expect(rgb(s["--brand-700"]).reduce((a, b) => a + b)).toBeLessThan(rgb(s["--brand-600"]).reduce((a, b) => a + b));
   });
   it("hex parsing and the no-DOM fallback", () => {
-    expect(hexToRgb("#0f766e")).toEqual([15, 118, 110]);
-    expect(currentAccentHex()).toBe("#0f766e");
+    expect(hexToRgb("#966418")).toEqual([150, 100, 24]);
+    expect(currentAccentHex()).toBe("#966418");
   });
 });
 

@@ -2,7 +2,6 @@ import { ArrowRight, BarChart3, BrainCircuit, Database, FileText, FileUp, GitBra
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Reveal } from "../components/Motion";
-import { ThemeToggle } from "../components/ThemeToggle";
 
 const AGENTS = ["Planner", "Ingestion", "Profiler", "Cleaning", "SQL", "Analytics", "Research", "Visualization", "Validation", "Report"];
 
@@ -28,7 +27,7 @@ function Pipeline() {
     <div className="flex flex-wrap items-center justify-center gap-2" aria-label="Agent pipeline">
       {AGENTS.map((a, k) => (
         <div key={a} className="flex items-center gap-2">
-          <span className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all duration-500 ${k < i ? "border-emerald-400/50 bg-emerald-400/10 text-emerald-300" : k === i ? "scale-110 border-brand-400 bg-brand-500/30 text-white shadow-[0_0_24px_rgb(var(--brand-500)_/_0.45)]" : "border-white/10 text-slate-500"}`}>
+          <span className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all duration-500 ${k < i ? "border-emerald-400/50 bg-emerald-400/10 text-emerald-300" : k === i ? "scale-110 border-brand-400 bg-brand-500/30 text-white" : "border-white/10 text-slate-500"}`}>
             {k < i ? "✓ " : ""}{a}
           </span>
           {k < AGENTS.length - 1 && <ArrowRight className={`h-3.5 w-3.5 transition-colors duration-500 ${k < i ? "text-emerald-400" : "text-slate-600"}`} />}
@@ -41,13 +40,12 @@ function Pipeline() {
 export default function Landing() {
   return (
     <div className="themed min-h-full overflow-x-hidden bg-ink-950 text-slate-200">
-      <header className="sticky top-0 z-30 border-b border-white/5 bg-ink-950/70 backdrop-blur-lg">
+      <header className="sticky top-0 z-30 border-b border-white/5 bg-ink-950/70">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
           <span className="flex items-center gap-2.5 text-lg font-semibold text-white"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600"><BarChart3 className="h-4 w-4" /></span>DataPilot <span className="-ml-1 text-brand-400">AI</span></span>
           <nav className="flex items-center gap-1 text-sm">
             <a href="#features" className="hidden rounded-lg px-3 py-2 text-slate-400 transition hover:text-white sm:block">Features</a>
             <a href="#how" className="hidden rounded-lg px-3 py-2 text-slate-400 transition hover:text-white sm:block">How it works</a>
-            <ThemeToggle className="text-slate-400 hover:text-white" />
             <Link to="/login" className="hidden whitespace-nowrap rounded-lg px-3 py-2 text-slate-300 transition hover:text-white sm:block">Sign in</Link>
             <Link to="/login?mode=register" className="btn-primary whitespace-nowrap">Get started</Link>
           </nav>
@@ -57,7 +55,7 @@ export default function Landing() {
       {/* hero */}
       <section className="relative px-5 pb-24 pt-20 text-center sm:pt-28">
         <div className="mx-auto max-w-4xl">
-          <span className="animate-fadeUp inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-medium text-slate-300 backdrop-blur"><Sparkles className="h-3.5 w-3.5 text-brand-400" /> Multi-agent analytics, grounded in evidence</span>
+          <span className="animate-fadeUp inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-medium text-slate-300"><Sparkles className="h-3.5 w-3.5 text-brand-400" /> Multi-agent analytics, grounded in evidence</span>
           <h1 className="animate-fadeUp mt-6 text-5xl font-bold leading-[1.05] tracking-tight text-white [animation-delay:100ms] sm:text-7xl">Your data, <span className="gradient-text">analysed by a team of agents.</span></h1>
           <p className="animate-fadeUp mx-auto mt-6 max-w-2xl text-lg text-slate-400 [animation-delay:200ms]">Upload files or connect a database, ask questions in plain English, and get charts, SQL and insights — with every number re-checked against your raw data.</p>
           <div className="animate-fadeUp mt-9 flex flex-wrap items-center justify-center gap-3 [animation-delay:300ms]">
@@ -65,7 +63,7 @@ export default function Landing() {
             <a href="#features" className="btn border border-white/15 px-6 py-3 text-base text-slate-200 hover:bg-white/5">See what it can do</a>
           </div>
         </div>
-        <div className="mx-auto mt-16 max-w-5xl animate-fadeUp rounded-2xl border border-white/10 bg-white/[.03] p-6 backdrop-blur [animation-delay:450ms]" style={{ animation: "fadeUp .6s .45s both, floaty 7s 1s ease-in-out infinite" }}>
+        <div className="mx-auto mt-16 max-w-5xl animate-fadeUp rounded-2xl border border-white/10 bg-white/[.03] p-6 [animation-delay:450ms]" style={{ animation: "fadeUp .6s .45s both, floaty 7s 1s ease-in-out infinite" }}>
           <p className="mb-4 text-xs font-medium uppercase tracking-widest text-slate-500">The workflow behind every answer</p>
           <Pipeline />
         </div>
@@ -89,7 +87,7 @@ export default function Landing() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f, k) => (
             <Reveal key={f.title} delay={(k % 3) * 90}>
-              <div className="group h-full rounded-2xl border border-white/10 bg-white/[.03] p-6 transition duration-300 hover:-translate-y-1 hover:border-brand-400/50 hover:bg-white/[.06] hover:shadow-[0_20px_40px_-20px_rgb(var(--brand-600)_/_0.4)]">
+              <div className="group h-full rounded-2xl border border-white/10 bg-white/[.03] p-6 transition duration-300 hover:-translate-y-1 hover:border-brand-400/50 hover:bg-white/[.06]">
                 <span className="mb-4 inline-flex rounded-xl bg-brand-500/15 p-3 text-brand-300 transition duration-300 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-brand-500/30"><f.icon className="h-5 w-5" /></span>
                 <h3 className="font-semibold text-white">{f.title}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{f.text}</p>

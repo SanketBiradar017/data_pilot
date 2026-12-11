@@ -28,7 +28,7 @@ def update(body: PreferencesIn, db: Session = Depends(get_db), user: User = Depe
     for k in ("theme", "default_row_limit"):
         v = getattr(body, k)
         if v is not None:
-            prefs[k] = v
+            prefs[k] = "light" if (k == "theme" and v == "warm") else v   # the Warm theme was retired; AutoMail's Light is the warm paper look
     user.preferences = prefs
     if body.name is not None:
         user.name = body.name
