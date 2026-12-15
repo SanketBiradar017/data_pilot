@@ -13,6 +13,11 @@ export function PlatformProvider({ children }: { children: ReactNode }) {
   const { data } = useQuery({ queryKey: ["platform"], staleTime: 60_000, retry: 0, queryFn: () => api.get<PlatformInfo>("/platform") });
   const p = data ?? FALLBACK;
   useEffect(() => { document.title = p.app_name; }, [p.app_name]);
+  useEffect(() => {
+    const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (!link) return;
+    if (p.logo_url) { link.type = ""; link.href = p.logo_url; } else { link.type = "image/svg+xml"; link.href = "/favicon.svg"; }
+  }, [p.logo_url]);
   // An admin-chosen colour replaces the accent of whichever theme is active, with contrast kept readable; with none set, each theme keeps its own.
   useEffect(() => {
     const keys = ["--brand-400", "--brand-500", "--brand-600", "--brand-700", "--on-brand"];

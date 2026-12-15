@@ -65,10 +65,10 @@ describe("design tokens: Warm Cream + Amber", () => {
 
 describe("dark theme: warm charcoal + amber", () => {
   const card = (): Rgb => drgb("--ink-900");
-  it("is warm brown-charcoal, never pure black, grey-blue or tinted purple", () => {
+  it("page is pure black; surfaces stay neutral-warm, never grey-blue or tinted purple", () => {
     for (const n of ["--ink-950", "--ink-900", "--ink-800", "--side"]) {
       const [r, g, b] = drgb(n);
-      expect(r + g + b, `${n} is not black`).toBeGreaterThan(40);
+      if (n === "--ink-950" || n === "--side") { expect(r + g + b, `${n} is pure black`).toBe(0); continue; }
       expect(r, `${n} warm: red leads`).toBeGreaterThanOrEqual(g);
       expect(g, `${n} warm: green over blue`).toBeGreaterThanOrEqual(b);
       expect(r - b, `${n} subtle tint only`).toBeLessThanOrEqual(24);

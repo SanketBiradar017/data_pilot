@@ -1,7 +1,9 @@
-import { ArrowRight, BarChart3, BrainCircuit, Database, FileText, FileUp, GitBranch, LineChart, MessageSquare, SearchCheck, ShieldCheck, Sparkles, Table2, Terminal, Wand2, type LucideIcon } from "lucide-react";
+import { ArrowRight, BarChart3, BrainCircuit, CalendarClock, Database, FileText, FileUp, GitBranch, LayoutDashboard, LineChart, MessageSquare, RefreshCw, SearchCheck, Server, Share2, ShieldCheck, Sparkles, Terminal, Wand2, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { FeatureGuide } from "../components/FeatureGuide";
 import { Reveal } from "../components/Motion";
+import { PilotShowcase } from "../components/PilotShowcase";
 import { ThemeToggle } from "../components/ThemeToggle";
 
 const AGENTS = ["Planner", "Ingestion", "Profiler", "Cleaning", "SQL", "Analytics", "Research", "Visualization", "Validation", "Report"];
@@ -18,6 +20,11 @@ const FEATURES: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: FileText, title: "Document research", text: "Ask questions of PDFs and docs; get cited passages, quoted verbatim." },
   { icon: BarChart3, title: "Interactive charts", text: "Bar, line, pie, scatter, histogram and correlation heatmaps with CSV export." },
   { icon: GitBranch, title: "Transparent trace", text: "See which agent did what, how long it took and what evidence it produced." },
+  { icon: Server, title: "Direct database connections", text: "Connect PostgreSQL, MySQL, SQL Server or SQLite. Read-only, encrypted, with tables and relationships discovered for you." },
+  { icon: RefreshCw, title: "Google Sheets & auto-refresh", text: "Link a Google Sheet or database table and keep it current on a schedule, with failure alerts." },
+  { icon: LayoutDashboard, title: "Interactive dashboards", text: "Build KPI, trend and breakdown dashboards by hand, or generate one automatically from any dataset." },
+  { icon: Share2, title: "Secure sharing", text: "Share a dashboard by link with an optional password and expiry, and revoke access at any time." },
+  { icon: CalendarClock, title: "Scheduled email reports", text: "Send daily, weekly or monthly reports as PDF, Excel or CSV straight to your team's inbox." },
   { icon: Database, title: "PDF & Excel reports", text: "Export findings, charts, SQL, citations and recommendations in one click." },
 ];
 
@@ -39,13 +46,15 @@ function Pipeline() {
 }
 
 export default function Landing() {
+  const [guide, setGuide] = useState<(typeof FEATURES)[number] | null>(null);
   return (
     <div className="themed min-h-full overflow-x-hidden bg-ink-950 text-slate-200">
       <header className="sticky top-0 z-30 border-b border-white/5 bg-ink-950/70">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+        <div className="flex h-16 w-full items-center justify-between px-5 sm:px-8 lg:px-12">
           <span className="flex items-center gap-2.5 text-lg font-semibold text-white"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600"><BarChart3 className="h-4 w-4" /></span>DataPilot <span className="-ml-1 text-brand-400">AI</span></span>
           <nav className="flex items-center gap-1 text-sm">
             <a href="#features" className="hidden rounded-lg px-3 py-2 text-slate-400 transition hover:text-white sm:block">Features</a>
+            <a href="#pilot" className="hidden rounded-lg px-3 py-2 text-slate-400 transition hover:text-white sm:block">AI Pilot</a>
             <a href="#how" className="hidden rounded-lg px-3 py-2 text-slate-400 transition hover:text-white sm:block">How it works</a>
             <ThemeToggle className="text-slate-400 hover:text-white" />
             <Link to="/login" className="hidden whitespace-nowrap rounded-lg px-3 py-2 text-slate-300 transition hover:text-white sm:block">Sign in</Link>
@@ -59,7 +68,7 @@ export default function Landing() {
         <div className="mx-auto max-w-4xl">
           <span className="animate-fadeUp inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-medium text-slate-300"><Sparkles className="h-3.5 w-3.5 text-brand-400" /> Multi-agent analytics, grounded in evidence</span>
           <h1 className="animate-fadeUp mt-6 text-5xl font-bold leading-[1.05] tracking-tight text-white [animation-delay:100ms] sm:text-7xl">Your data, <span className="gradient-text">analysed by a team of agents.</span></h1>
-          <p className="animate-fadeUp mx-auto mt-6 max-w-2xl text-lg text-slate-400 [animation-delay:200ms]">Upload files or connect a database, ask questions in plain English, and get charts, SQL and insights — with every number re-checked against your raw data.</p>
+          <p className="animate-fadeUp mx-auto mt-6 max-w-2xl text-lg text-slate-400 [animation-delay:200ms]">Upload files, connect a database or Google Sheet, ask questions in plain English, and get charts, SQL and insights — with every number re-checked against your raw data.</p>
           <div className="animate-fadeUp mt-9 flex flex-wrap items-center justify-center gap-3 [animation-delay:300ms]">
             <Link to="/login?mode=register" className="btn-primary px-6 py-3 text-base">Start analysing <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link>
             <a href="#features" className="btn border border-white/15 px-6 py-3 text-base text-slate-200 hover:bg-white/5">See what it can do</a>
@@ -68,15 +77,6 @@ export default function Landing() {
         <div className="mx-auto mt-16 max-w-5xl animate-fadeUp rounded-2xl border border-white/10 bg-white/[.03] p-6 [animation-delay:450ms]" style={{ animation: "fadeUp .6s .45s both, floaty 7s 1s ease-in-out infinite" }}>
           <p className="mb-4 text-xs font-medium uppercase tracking-widest text-slate-500">The workflow behind every answer</p>
           <Pipeline />
-        </div>
-      </section>
-
-      {/* formats marquee */}
-      <section className="border-y border-white/5 py-5" aria-label="Supported formats">
-        <div className="overflow-hidden">
-          <div className="marquee gap-10 text-sm font-medium text-slate-500">
-            {[0, 1].map((r) => <div key={r} className="flex shrink-0 gap-10 pr-10">{["CSV", "Excel", "JSON", "Parquet", "SQLite", "PostgreSQL", "PDF", "DOCX", "Markdown", "TSV", "JSONL", "SQL import"].map((f) => <span key={f} className="flex items-center gap-2"><Table2 className="h-4 w-4 text-brand-500" />{f}</span>)}</div>)}
-          </div>
         </div>
       </section>
 
@@ -89,14 +89,20 @@ export default function Landing() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f, k) => (
             <Reveal key={f.title} delay={(k % 3) * 90}>
-              <div className="group h-full rounded-2xl border border-white/10 bg-white/[.03] p-6 transition duration-300 hover:-translate-y-1 hover:border-brand-400/50 hover:bg-white/[.06]">
+              <button type="button" onClick={() => setGuide(f)} aria-haspopup="dialog" className="group h-full w-full rounded-2xl border border-white/10 bg-white/[.03] p-6 text-left transition duration-300 hover:-translate-y-1 hover:border-brand-400/50 hover:bg-white/[.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50">
                 <span className="mb-4 inline-flex rounded-xl bg-brand-500/15 p-3 text-brand-300 transition duration-300 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-brand-500/30"><f.icon className="h-5 w-5" /></span>
                 <h3 className="font-semibold text-white">{f.title}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{f.text}</p>
-              </div>
+                <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand-400 opacity-70 transition group-hover:opacity-100">See how it works <ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" /></span>
+              </button>
             </Reveal>
           ))}
         </div>
+      </section>
+
+      {/* ai pilot */}
+      <section id="pilot" className="border-t border-white/5 px-5 py-12">
+        <Reveal><PilotShowcase /></Reveal>
       </section>
 
       {/* how */}
@@ -124,6 +130,7 @@ export default function Landing() {
           <Link to="/login?mode=register" className="btn-primary mt-8 px-7 py-3 text-base">Create your account <ArrowRight className="h-4 w-4" /></Link>
         </Reveal>
       </section>
+      {guide && <FeatureGuide title={guide.title} icon={guide.icon} text={guide.text} onClose={() => setGuide(null)} />}
       <footer className="border-t border-white/5 py-6 text-center text-xs text-slate-500">DataPilot AI · Read-only SQL sandbox · Per-user data isolation</footer>
     </div>
   );

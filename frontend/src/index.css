@@ -5,7 +5,7 @@
 /* ============================================================================================================
    DESIGN TOKENS: two themes, Warm Cream + Amber (light) and Warm Charcoal + Amber (dark). Both calm and flat: no gradients, glow or heavy shadows.
      light: page FFFCF6, surface FAF4E8, cards FFFFFF, borders EDE5D5, ink 261F16
-     dark:  page 181511, cards 211D18, borders 3A342C, text F0E9DD (warm brown-charcoal, never pure black)
+     dark:  page 000000 (pure black), cards 0C0B09, borders white/10, text F0E9DD
    Values are "R G B" channels so Tailwind can add alpha (rgb(var(--x) / .5)).
    Components never hardcode a colour. They use the Tailwind palette names brand / slate / side / side-fg (mapped to these
    variables in tailwind.config.js), the --chart-* tokens (src/lib/chartTheme.ts), or the semantic utilities at the bottom.
@@ -36,8 +36,8 @@
   --slate-50: 250 246 238; --slate-100: 240 233 221; --slate-200: 216 207 192; --slate-300: 190 180 164;
   --slate-400: 170 160 144; --slate-500: 148 139 124; --slate-600: 104 96 84; --slate-700: 70 63 54;
   --slate-800: 46 41 35; --slate-900: 33 29 24;
-  --side: 30 26 21; --side-fg: 240 233 221;
-  --ink-950: 24 21 17; --ink-900: 33 29 24; --ink-800: 42 37 31;
+  --side: 0 0 0; --side-fg: 240 233 221;
+  --ink-950: 0 0 0; --ink-900: 12 11 9; --ink-800: 24 22 19;
   --chart-1: 224 172 78; --chart-2: 146 176 138; --chart-3: 214 128 96; --chart-4: 118 164 168;
   --chart-5: 184 150 178; --chart-6: 176 174 98; --chart-7: 178 164 142; --chart-8: 212 136 146;
   --chart-pos: 110 190 140; --chart-neg: 232 118 108; --chart-warn: 224 172 78;
@@ -149,3 +149,25 @@ body { @apply bg-slate-50 text-slate-800 antialiased dark:bg-ink-950 dark:text-s
 @keyframes blink { 50% { opacity: 0; } }
 @media (max-width: 640px) { .pilot-fab { width: 84px; right: 6px; } }
 @media (prefers-reduced-motion: reduce) { .pilot-plane .pf-prop, .pilot-caret { animation: none; } }
+
+/* ---------- login backdrop (flat, decorative) ---------- */
+.lg-grid { animation: lgGrid 18s linear infinite; }
+.lg-gridline { stroke: rgb(var(--brand-400) / .07); stroke-width: 1; }
+.lg-bar { fill: rgb(var(--brand-400) / .09); animation: lgBar 5s ease-in-out infinite; }
+.lg-line { stroke: rgb(var(--brand-400) / .35); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: lgDraw 7s ease-in-out infinite alternate; }
+.lg-dot { fill: rgb(var(--brand-400)); offset-rotate: 0deg; animation: lgTravel 9s linear infinite; }
+@keyframes lgGrid { to { transform: translate(56px, 56px); } }
+@keyframes lgBar { 0%, 100% { transform: scaleY(.55); } 50% { transform: scaleY(1); } }
+@keyframes lgDraw { to { stroke-dashoffset: 0; } }
+@keyframes lgTravel { from { offset-distance: 0%; opacity: 0; } 10%, 90% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lg-grid, .lg-bar, .lg-dot { animation: none; } .lg-line { animation: none; stroke-dashoffset: 0; } .lg-dot { display: none; } }
+
+/* ---------- feature guide (home) ---------- */
+.g-pop { animation: gPop .45s cubic-bezier(.2,.7,.2,1) both; }
+.g-bar { transform-origin: bottom; animation: gBar .8s cubic-bezier(.2,.7,.2,1) both; }
+.g-fill { animation: gFill 1.8s ease-in-out both; }
+.g-done { animation: gPop .4s 1.8s both; }
+@keyframes gPop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes gBar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes gFill { from { width: 0; } to { width: 100%; } }
+@keyframes gType { from { width: 0; } }

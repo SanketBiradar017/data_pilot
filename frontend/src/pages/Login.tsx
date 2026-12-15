@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Spinner } from "../components/ui";
 import { Notice, useAuth } from "../lib/auth";
+import { Backdrop } from "../components/Backdrop";
 import { usePlatform } from "../lib/platform";
 
 const FEATURES = [[Table2, "Any data source", "CSV, Excel, JSON, Parquet, SQL databases and documents"], [Sparkles, "Multi-agent analysis", "Planner, SQL, analytics, research and validation agents"], [ShieldCheck, "Evidence-verified", "Every numeric claim is re-computed from the raw data"]] as const;
@@ -60,12 +61,12 @@ export default function Login() {
 
   return (
     <div className="themed relative isolate flex min-h-full items-center overflow-hidden bg-ink-950 text-slate-200">
-      {/* animated backdrop */}
+      <Backdrop />
 
       <Link to="/" className="absolute left-5 top-5 z-10 flex items-center gap-2.5 text-lg font-semibold text-white">
         <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600"><BarChart3 className="h-5 w-5" /></span>DataPilot <span className="-ml-1 text-brand-400">AI</span>
       </Link>
-      <Link to="/" className="absolute right-5 top-5 z-10 flex items-center gap-1 text-sm text-slate-400 transition hover:text-white"><ArrowLeft className="h-4 w-4" /> Home</Link>
+      <Link to="/" className="absolute right-5 top-5 z-10 flex items-center gap-1.5 rounded-lg border border-brand-600/60 bg-brand-500/10 px-3.5 py-1.5 text-sm font-medium text-brand-700 transition hover:bg-brand-500/20"><ArrowLeft className="h-4 w-4" /> Home</Link>
 
       <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-24 lg:grid-cols-[1.1fr_1fr]">
         <div className="hidden lg:block">
