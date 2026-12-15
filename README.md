@@ -113,6 +113,12 @@ Security: credentials are Fernet-encrypted; hosts are resolved and checked (SSRF
 
 Limitations: natural-language questions run on imported snapshots, not live against the remote DB. PostgreSQL and SQL Server paths are unit-tested but were not verified against live servers (MySQL and SQLite were).
 
+## What-if scenario simulator
+
+**What-if simulator** in the sidebar projects revenue, operating costs, profit and profit margin for worst, expected and best cases against your actual history (any tabular dataset with a revenue column; add cost, quantity and date columns for profit, units and month-by-month views). Controls: selling price, sales volume, operating costs, discount (and the share of sales it reaches), demand sensitivity (price elasticity) and fixed-cost share. Results update instantly; "Explain these scenarios" adds computed insights (risks, biggest lever, volume needed to hold profit) and, when an AI model is configured, a rewritten summary that is rejected if it introduces any number not already in the computed text. Simulations can be saved per user.
+
+Model: `price_factor = (1+price%)(1-discount%·reach%)`, `volume_factor = max(0, (1+volume%)(1+elasticity·(price_factor-1)))`, `revenue = actual·price_factor·volume_factor`, `cost = actual·((1-fixed%)·volume_factor + fixed%)·(1+cost%)`. Worst/best presets come from your own month-to-month variability (about one standard deviation). Scenario figures are estimates, not forecasts. The same maths runs in `backend/app/analytics/whatif.py` and `frontend/src/lib/whatif.ts`, pinned by shared test vectors.
+
 ## Tests
 
 ```bash

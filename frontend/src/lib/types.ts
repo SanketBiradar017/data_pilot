@@ -130,3 +130,16 @@ export interface BillingMe { plan: Plan; subscription: { status: string; interva
 export interface Promo { id: number; code: string; description: string; discount_type: "percent" | "fixed"; value: number; expires_at: string | null; expired: boolean; max_uses: number | null; per_user_limit: number; plan_ids: number[]; first_time_only: boolean; is_active: boolean; uses: number; discount_given_cents: number; revenue_cents: number }
 export interface Tx { id: number; user_id: number | null; user_email: string; plan_name: string; kind: string; status: string; interval: string; amount_cents: number; discount_cents: number; currency: string; gateway: string; gateway_ref: string; promo_code: string; refund_of: number | null; note: string; created_at: string }
 export interface AdminAnalytics { dau: { date: string; count: number }[]; dau_today: number; mau: number; total_users: number; signups: { date: string; count: number }[]; mrr_cents: number; arr_cents: number; paying_subscribers: number; revenue_by_month: { month: string; revenue_cents: number }[]; plan_distribution: { plan: string; users: number }[]; feature_usage: { feature: string; requests: number }[]; ai_tokens_30d: number; ai_cost_30d_usd: number; api_requests_7d: number; api_errors_7d: number; failed_jobs_7d: number; storage_bytes: number; storage_limit_gb: number | null; currency: string }
+
+// ---------- what-if simulation ----------
+export interface WhatIfBaseline {
+  columns: { revenue: string; cost: string | null; quantity: string | null; date: string | null }; scope: string; rows: number;
+  actual: import("./whatif").Totals; series: import("./whatif").MonthPoint[];
+  suggest: { basis: string; derived_from_history: boolean; worst: Partial<import("./whatif").Assumptions>; expected: Partial<import("./whatif").Assumptions>; best: Partial<import("./whatif").Assumptions>; spread: { volume_sd: number; cost_sd: number; price_sd: number } };
+  elasticity: { value: number | null; hint: { message?: string } | null; assumed_default: number };
+  options: { numeric: string[]; date: string[]; windows: string[] }; notes: string[];
+}
+export interface WhatIfInsight { kind: string; text: string }
+export interface WhatIfSimulation { disclaimer: string; insights: WhatIfInsight[]; narrative: string | null; ai_enhanced: boolean }
+export interface WhatIfSaved { id: number; dataset_id: number; name: string; created_at: string; updated_at: string;
+  config: { revenue: string | null; cost: string | null; quantity: string | null; date: string | null; window: string; scenarios: import("./whatif").ScenarioDef[] } }

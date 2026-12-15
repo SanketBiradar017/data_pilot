@@ -12,6 +12,7 @@ import DatasetDetail from "./pages/DatasetDetail";
 import SharedDashboard from "./pages/SharedDashboard";
 import DatabaseDetail from "./pages/DatabaseDetail";
 import Databases from "./pages/Databases";
+import WhatIf from "./pages/WhatIf";
 import Dashboards from "./pages/Dashboards";
 import DashboardView from "./pages/DashboardView";
 import Datasets from "./pages/Datasets";
@@ -55,6 +56,7 @@ export default function App() {
         <Route path="workspace" element={<Workspace />} />
         <Route path="advanced" element={<Advanced />} />
         <Route path="intelligence" element={<Intelligence />} />
+        <Route path="what-if" element={<WhatIf />} />
         <Route path="databases" element={<Databases />} />
         <Route path="databases/:id" element={<DatabaseDetail />} />
         <Route path="dashboards" element={<Dashboards />} />

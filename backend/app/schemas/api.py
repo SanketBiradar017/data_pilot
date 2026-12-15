@@ -232,3 +232,31 @@ class GeoSummaryIn(BaseModel):
     date_from: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
     date_to: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
     mapping: GeoMappingIn | None = None
+
+
+# ---------- what-if simulation ----------
+class WhatIfScenarioIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    kind: str = Field(default="custom", pattern="^(worst|expected|best|custom)$")
+    assumptions: dict[str, float] = Field(default_factory=dict)
+
+
+class WhatIfColumnsIn(BaseModel):
+    revenue: str | None = Field(default=None, max_length=200)
+    cost: str | None = Field(default=None, max_length=200)
+    quantity: str | None = Field(default=None, max_length=200)
+    date: str | None = Field(default=None, max_length=200)
+    window: str = Field(default="all", pattern="^(all|last_12|last_6|last_3)$")
+
+
+class WhatIfSimulateIn(WhatIfColumnsIn):
+    dataset_id: int
+    scenarios: list[WhatIfScenarioIn] = Field(min_length=1, max_length=5)
+    number_mode: str = Field(default="standard", pattern="^(standard|indian|inr)$")
+    narrative: bool = False
+
+
+class WhatIfSaveIn(WhatIfColumnsIn):
+    dataset_id: int
+    name: str = Field(min_length=1, max_length=120)
+    scenarios: list[WhatIfScenarioIn] = Field(min_length=1, max_length=5)

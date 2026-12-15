@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, BarChart3, BrainCircuit, Calculator, CreditCard, Database, FileText, Globe2, History, LayoutDashboard, LogOut, Menu, MessageSquare, PanelsTopLeft, Server, Settings, ShieldCheck, Sparkles, Terminal, X } from "lucide-react";
+import { ArrowLeft, BarChart3, BrainCircuit, Calculator, CreditCard, Database, FileText, FlaskConical, Globe2, History, LayoutDashboard, LogOut, Menu, MessageSquare, PanelsTopLeft, Server, Settings, ShieldCheck, Sparkles, Terminal, X } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { api } from "../api/client";
@@ -20,6 +20,7 @@ const NAV: { to: string; label: string; icon: typeof Database; end?: boolean; fe
   { to: "/workspace", label: "Analysis workspace", icon: Sparkles, feature: "ai_agents" },
   { to: "/advanced", label: "Advanced analytics", icon: Calculator, feature: "eda" },
   { to: "/intelligence", label: "AI intelligence", icon: BrainCircuit, feature: "ai_agents" },
+  { to: "/what-if", label: "What-if simulator", icon: FlaskConical, feature: "eda" },
   { to: "/geo-revenue", label: "Global Revenue Intelligence", icon: Globe2 },
   { to: "/chat", label: "Ask your data", icon: MessageSquare, feature: "ai_chat" },
   { to: "/sql", label: "SQL editor", icon: Terminal, feature: "sql_analysis" },
@@ -108,7 +109,7 @@ function LayoutInner() {
         {pathname.startsWith("/chat") || pathname.startsWith("/geo-revenue") ? (
           <main className="min-h-0 flex-1 overflow-hidden"><div key={pathname} className="page-enter h-full"><Outlet /></div></main>
         ) : (
-          <main className="min-h-0 flex-1 overflow-y-auto"><div key={pathname} className="page-enter w-full px-4 py-6 sm:px-8 sm:py-8"><Outlet /></div></main>
+          <main className="min-h-0 flex-1 overflow-y-auto"><div key={pathname} className="page-enter w-full px-4 pb-28 pt-6 sm:px-8 sm:pb-28 sm:pt-8"><Outlet /></div></main>
         )}
       </div>
       <PilotLauncher />
