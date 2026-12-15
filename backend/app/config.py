@@ -42,6 +42,15 @@ class Settings(BaseSettings):
     # comma-separated for rotation (first encrypts, all decrypt). Required in production; in development it is derived from SECRET_KEY.
     api_key_encryption_key: str = ""
 
+    # Google Sheets integration (OAuth 2.0 web client from Google Cloud Console). Empty = the integration reports itself as not configured.
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    google_redirect_uri: str = ""            # default: <platform public URL>/api/v1/integrations/google/callback
+    google_max_rows: int = 200_000
+    # Background jobs (refresh, scheduled reports). The loop runs inside the API process; set false to run it elsewhere or in tests.
+    scheduler_enabled: bool = True
+    scheduler_tick_seconds: int = 30
+
     # Secrets stay in the environment (never in the DB / admin UI).
     smtp_password: str = ""
     payment_gateway_secret: str = ""

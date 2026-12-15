@@ -17,8 +17,8 @@ def render(template: str, **kw) -> str:
     return template.format_map(_SafeDict(**kw))
 
 
-def send_mail(to: str, subject: str, body: str) -> tuple[bool, str]:
-    """Best-effort SMTP send. Returns (ok, error). Never raises."""
+def send_mail(to: str, subject: str, body: str, attachments: list[tuple[str, bytes, str]] | None = None) -> tuple[bool, str]:
+    """Best-effort SMTP send. Returns (ok, error). Never raises. attachments: [(filename, bytes, mime_type)]."""
     c = appconfig.get("smtp")
     if not (c["host"] and c["from_email"]):
         return False, "SMTP is not configured"
@@ -26,6 +26,9 @@ def send_mail(to: str, subject: str, body: str) -> tuple[bool, str]:
     msg["From"] = f'{c["from_name"]} <{c["from_email"]}>' if c["from_name"] else c["from_email"]
     msg["To"], msg["Subject"] = to, subject.replace("\n", " ")[:200]
     msg.set_content(body)
+    for fname, data, mime in attachments or []:
+        maintype, _, subtype = (mime or "application/octet-stream").partition("/")
+        msg.add_attachment(data, maintype=maintype, subtype=subtype or "octet-stream", filename=fname)
     try:
         with smtplib.SMTP(c["host"], int(c["port"]), timeout=10) as s:
             if c["use_tls"]:

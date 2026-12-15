@@ -3,13 +3,15 @@
 @tailwind utilities;
 
 /* ============================================================================================================
-   DESIGN TOKENS: one theme, Warm Cream + Amber. Light only: calm, flat, no gradients, glow or heavy shadows.
-     page FFFCF6, surface FAF4E8, cards FFFFFF, borders EDE5D5, ink 261F16, accent amber (hex)
+   DESIGN TOKENS: two themes, Warm Cream + Amber (light) and Warm Charcoal + Amber (dark). Both calm and flat: no gradients, glow or heavy shadows.
+     light: page FFFCF6, surface FAF4E8, cards FFFFFF, borders EDE5D5, ink 261F16
+     dark:  page 181511, cards 211D18, borders 3A342C, text F0E9DD (warm brown-charcoal, never pure black)
    Values are "R G B" channels so Tailwind can add alpha (rgb(var(--x) / .5)).
    Components never hardcode a colour. They use the Tailwind palette names brand / slate / side / side-fg (mapped to these
    variables in tailwind.config.js), the --chart-* tokens (src/lib/chartTheme.ts), or the semantic utilities at the bottom.
    --brand-500 is the amber used for icons and indicators; FILLED controls and links use the deeper --brand-600 (5.1:1 with white);
-   --on-brand is the text colour that sits on a brand fill.
+   --on-brand is the text colour that sits on a brand fill (white in light, near-black in dark where the amber fill is light).
+   The class on <html> selects the theme (src/lib/theme.ts); `dark` also switches on Tailwind's dark: variants.
    ============================================================================================================ */
 :root {
   color-scheme: light;
@@ -26,6 +28,21 @@
   --chart-pos: 56 128 84; --chart-neg: 184 64 60; --chart-warn: 176 112 24;
   --chart-grid: 237 229 213; --chart-axis: 112 102 88; --chart-cursor: 38 31 22;
 }
+.dark {
+  color-scheme: dark;
+  --brand-50: 254 248 236; --brand-100: 250 236 208; --brand-200: 240 216 170; --brand-400: 228 184 100;
+  --brand-500: 224 172 78; --brand-600: 217 164 65; --brand-700: 232 184 98; --brand-900: 110 84 36;
+  --on-brand: 24 21 17;
+  --slate-50: 250 246 238; --slate-100: 240 233 221; --slate-200: 216 207 192; --slate-300: 190 180 164;
+  --slate-400: 170 160 144; --slate-500: 148 139 124; --slate-600: 104 96 84; --slate-700: 70 63 54;
+  --slate-800: 46 41 35; --slate-900: 33 29 24;
+  --side: 30 26 21; --side-fg: 240 233 221;
+  --ink-950: 24 21 17; --ink-900: 33 29 24; --ink-800: 42 37 31;
+  --chart-1: 224 172 78; --chart-2: 146 176 138; --chart-3: 214 128 96; --chart-4: 118 164 168;
+  --chart-5: 184 150 178; --chart-6: 176 174 98; --chart-7: 178 164 142; --chart-8: 212 136 146;
+  --chart-pos: 110 190 140; --chart-neg: 232 118 108; --chart-warn: 224 172 78;
+  --chart-grid: 58 52 44; --chart-axis: 170 160 144; --chart-cursor: 255 245 225;
+}
 html, body, #root { height: 100%; }
 /* Display serif for page titles and key figures */
 h1, .font-display { font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif; letter-spacing: -0.01em; }
@@ -36,7 +53,7 @@ body { @apply bg-slate-50 text-slate-800 antialiased dark:bg-ink-950 dark:text-s
 ::-webkit-scrollbar-thumb { @apply rounded-full bg-slate-300 dark:bg-slate-700; border: 2px solid transparent; background-clip: content-box; }
 
 @layer components {
-  .card { @apply rounded-xl border border-slate-200 bg-white shadow-card dark:border-white/10 dark:bg-ink-900; }
+  .card { @apply min-w-0 rounded-xl border border-slate-200 bg-white shadow-card dark:border-white/10 dark:bg-ink-900; }
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50; }
   .btn-primary { @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700; }
   .btn-ghost { @apply btn border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-transparent dark:text-slate-200 dark:hover:bg-white/5; }
@@ -93,7 +110,7 @@ body { @apply bg-slate-50 text-slate-800 antialiased dark:bg-ink-950 dark:text-s
 :root:not(.dark) .themed .gradient-text { background: none; color: rgb(var(--brand-700)); animation: none; -webkit-background-clip: border-box; }
 :root:not(.dark) .themed .blob { opacity: .18; }
 :root:not(.dark) .themed .field { background: rgb(var(--slate-100)); border: 1px solid transparent; border-radius: .9rem; padding: .8rem 1rem; color: rgb(var(--slate-900)); }
-:root:not(.dark) .themed .field:focus { background: rgb(var(--slate-100)); border-color: rgb(var(--brand-600)); box-shadow: 0 0 0 3px rgb(var(--brand-600) / .18); }
+:root:not(.dark) .themed .field:focus { background: rgb(var(--slate-100)); border-color: rgb(var(--brand-600)); outline: 2px solid rgb(var(--brand-600)); outline-offset: 1px; }
 :root:not(.dark) .themed .field::placeholder { color: rgb(var(--slate-400)); }
 :root:not(.dark) .themed .label { color: rgb(var(--slate-600)); text-transform: none; letter-spacing: 0; font-size: .8rem; font-weight: 500; }
 :root:not(.dark) .themed .btn-primary { border-radius: 9999px; padding: .95rem 1.5rem; font-weight: 700; box-shadow: none; }
@@ -125,6 +142,7 @@ body { @apply bg-slate-50 text-slate-800 antialiased dark:bg-ink-950 dark:text-s
 .pilot-plane-lg { width: 150px; }
 .pilot-plane-nav { width: 22px; }
 .pilot-fab { position: fixed; right: 12px; bottom: 8px; z-index: 45; width: 104px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
 .pilot-fab:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 2px; border-radius: 10px; }
 .pilot-caret { display: inline-block; width: 7px; height: 1em; margin-left: 2px; vertical-align: text-bottom; background: currentColor; opacity: .55; animation: blink 1s steps(2) infinite; }
 @keyframes pfSpin { to { transform: rotate(360deg); } }

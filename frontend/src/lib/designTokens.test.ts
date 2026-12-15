@@ -16,6 +16,8 @@ function block(selector: string): Record<string, string> {
   return Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
 }
 const tokens = block(":root");
+const dark = block(".dark");
+const drgb = (name: string): Rgb => dark[name].split(/\s+/).map(Number) as Rgb;
 const rgb = (name: string): Rgb => tokens[name].split(/\s+/).map(Number) as Rgb;
 const WHITE: Rgb = [255, 255, 255];
 
@@ -55,10 +57,52 @@ describe("design tokens: Warm Cream + Amber", () => {
     for (const c of s) expect(contrast(c, WHITE)).toBeGreaterThanOrEqual(3);   // graphical objects need 3:1
     for (const t of ["--chart-pos", "--chart-neg", "--chart-warn"]) expect(contrast(rgb(t), WHITE), t).toBeGreaterThanOrEqual(3);
   });
-  it("is light only: no dark theme block and no dark colour scheme", () => {
-    expect(css).not.toMatch(/\n\.dark\s*\{/);
-    expect(css).not.toContain("color-scheme: dark");
+  it("dark theme defines exactly the same tokens as light", () => {
+    expect(Object.keys(dark).sort()).toEqual(Object.keys(tokens).sort());
+    for (const [k, v] of Object.entries(dark)) expect(v, k).toMatch(/^\d{1,3} \d{1,3} \d{1,3}$/);
   });
+});
+
+describe("dark theme: warm charcoal + amber", () => {
+  const card = (): Rgb => drgb("--ink-900");
+  it("is warm brown-charcoal, never pure black, grey-blue or tinted purple", () => {
+    for (const n of ["--ink-950", "--ink-900", "--ink-800", "--side"]) {
+      const [r, g, b] = drgb(n);
+      expect(r + g + b, `${n} is not black`).toBeGreaterThan(40);
+      expect(r, `${n} warm: red leads`).toBeGreaterThanOrEqual(g);
+      expect(g, `${n} warm: green over blue`).toBeGreaterThanOrEqual(b);
+      expect(r - b, `${n} subtle tint only`).toBeLessThanOrEqual(24);
+    }
+    expect(css).toContain("color-scheme: dark");
+  });
+  it("text, muted text, links and filled buttons meet WCAG AA", () => {
+    const page = drgb("--ink-950"), sub = drgb("--ink-800");
+    expect(contrast(drgb("--slate-100"), page), "body text on page").toBeGreaterThanOrEqual(7);
+    for (const bg of [card(), page, sub]) expect(contrast(drgb("--slate-400"), bg), "muted text").toBeGreaterThanOrEqual(4.5);
+    expect(contrast(drgb("--slate-500"), card()), "faint text on cards").toBeGreaterThanOrEqual(4.5);
+    expect(contrast(drgb("--brand-400"), card()), "links").toBeGreaterThanOrEqual(4.5);
+    expect(contrast(drgb("--on-brand"), drgb("--brand-600")), "text on a button").toBeGreaterThanOrEqual(4.5);
+    expect(contrast(drgb("--on-brand"), drgb("--brand-700")), "text on a hovered button").toBeGreaterThanOrEqual(4.5);
+  });
+  it("sidebar text and active item are readable; chart colours are distinct and readable", () => {
+    const side = drgb("--side"), fg = drgb("--side-fg");
+    const mixc = (k: number): Rgb => side.map((v, i) => Math.round(v * (1 - k) + fg[i] * k)) as Rgb;
+    expect(contrast(mixc(0.7), side)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(fg, mixc(0.1))).toBeGreaterThanOrEqual(7);
+    const s = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => drgb(`--chart-${i}`));
+    expect(new Set(s.map((c) => c.join(","))).size).toBe(8);
+    for (const c of s) expect(contrast(c, card())).toBeGreaterThanOrEqual(3);
+    for (const t of ["--chart-pos", "--chart-neg", "--chart-warn"]) expect(contrast(drgb(t), card()), t).toBeGreaterThanOrEqual(3);
+  });
+  it("separates surfaces with borders, not shadows or glow", () => {
+    expect(contrast(drgb("--chart-grid"), card())).toBeGreaterThan(1.2);   // a visible hairline
+    expect(css).not.toMatch(/^\.dark[^{]*\{[^}]*(?:box-shadow|text-shadow|drop-shadow)/m);
+    expect(css).not.toMatch(/(?:box|text)-shadow:[^;]*\b0 0 \d+px/);          // no glow ring anywhere
+    expect(css).not.toMatch(/box-shadow:[^;]*rgb\([^)]*\/ \.[1-9]/);          // no tinted halo either
+  });
+});
+
+describe("design tokens: flatness", () => {
   it("is flat: no gradients, glow or heavy shadows in the style sheet", () => {
     expect(css).not.toMatch(/(linear|radial|conic)-gradient/);
     expect(css).not.toMatch(/box-shadow:[^;]*\b(?:[2-9]\d|\d{3})px/);   // nothing with a 20px+ blur or offset

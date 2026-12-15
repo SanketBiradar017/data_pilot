@@ -110,7 +110,7 @@ export default function GeoRevenue() {
       </div>
 
       {/* map */}
-      <div className="relative min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1 overflow-hidden">
         <GeoMap level={level} nav={nav} mode={mode} numMode={numMode} world={world.data} states={states.data} regions={regions} childLevel={s?.child_level ?? null} inset={panel && wide ? 384 : 0} onSelect={select} />
 
         <nav aria-label="Map location" className="absolute left-4 top-4 z-10 flex max-w-[calc(100%-5rem)] items-center gap-1 rounded-xl border border-slate-200 bg-white/95 px-2 py-1.5 text-sm shadow-card dark:border-white/10 dark:bg-ink-900/95">

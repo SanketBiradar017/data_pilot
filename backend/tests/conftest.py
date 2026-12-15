@@ -6,7 +6,7 @@ _tmp = Path(tempfile.mkdtemp(prefix="datapilot-test-"))
 os.environ.update(
     DATABASE_URL=os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{_tmp / 'test.db'}", UPLOAD_DIRECTORY=str(_tmp / "up"),
     PROCESSED_DIRECTORY=str(_tmp / "proc"), REPORT_DIRECTORY=str(_tmp / "rep"),
-    LLM_PROVIDER="none", SECRET_KEY="test-secret-key-test-secret-key-123", DEBUG="false",
+    LLM_PROVIDER="none", SCHEDULER_ENABLED="false", GOOGLE_CLIENT_ID="test-client-id.apps.googleusercontent.com", GOOGLE_CLIENT_SECRET="test-secret", SECRET_KEY="test-secret-key-test-secret-key-123", DEBUG="false",
 )
 
 import numpy as np  # noqa: E402

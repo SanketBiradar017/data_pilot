@@ -8,6 +8,7 @@ import { HistogramTooltip } from "../components/ChartTooltip";
 import DuplicateAnalysis from "../components/DuplicateAnalysis";
 import { histogramBins } from "../lib/histogram";
 import { useNumFmt } from "../lib/numfmt";
+import RefreshPanel from "../components/integrations/RefreshPanel";
 import { Badge, Card, DataTable, ErrorNote, Loading, PageHeader, SeverityBadge, Spinner, Tabs } from "../components/ui";
 import { bytes, num, scoreColor } from "../lib/format";
 import type { ColumnProfile, Dataset } from "../lib/types";
@@ -24,7 +25,7 @@ const FIX_OP: Record<string, string> = { fill_missing: "fill_missing", drop_dupl
 export default function DatasetDetail() {
   const id = Number(useParams().id);
   const qc = useQueryClient();
-  const [tab, setTab] = useState<"preview" | "profile" | "quality">("preview");
+  const [tab, setTab] = useState<"preview" | "profile" | "quality" | "refresh">("preview");
   const [page, setPage] = useState(0);
   const ds = useQuery({ queryKey: ["dataset", id], queryFn: () => api.get<Dataset>(`/datasets/${id}`) });
   const pv = useQuery({ queryKey: ["preview", id, page, ds.data?.updated_at], queryFn: () => api.get<Preview>(`/datasets/${id}/preview?limit=50&offset=${page * 50}`), enabled: !!ds.data });
@@ -48,7 +49,8 @@ export default function DatasetDetail() {
         <div className="space-y-5"><Card title="Extracted text"><pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap text-sm leading-relaxed">{pv.data?.text ?? p?.preview}</pre></Card><DuplicateAnalysis datasetId={id} kind="document" /></div>
       ) : (
         <>
-          <Tabs value={tab} onChange={setTab} tabs={[{ id: "preview", label: "Preview" }, { id: "profile", label: "Profile" }, { id: "quality", label: `Data quality${q ? ` · ${q.score}` : ""}` }]} />
+          <Tabs value={tab} onChange={setTab} tabs={[{ id: "preview", label: "Preview" }, { id: "profile", label: "Profile" }, { id: "quality", label: `Data quality${q ? ` · ${q.score}` : ""}` }, ...(d.source_type === "google_sheets" ? [{ id: "refresh" as const, label: "Refresh" }] : [])]} />
+          {tab === "refresh" && <RefreshPanel datasetId={id} />}
           {tab === "preview" && (
             <Card pad={false}>
               {pv.isLoading ? <Loading /> : <div className="p-3"><DataTable columns={pv.data?.columns?.map((c) => c.name) ?? []} rows={pv.data?.rows ?? []} maxHeight={520} /></div>}

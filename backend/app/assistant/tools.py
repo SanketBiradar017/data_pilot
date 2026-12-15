@@ -175,9 +175,10 @@ class ThemeArgs(BaseModel):
     theme: Literal["light", "dark", "system"]
 
 
-@tool("set_theme", "Explain the app theme (there is a single warm light theme).", ThemeArgs)
+@tool("set_theme", "Switch the app theme (light, dark or system).", ThemeArgs)
 def _theme(ctx: Ctx, a: ThemeArgs) -> ToolResult:
-    return ToolResult("DataPilot AI has a single warm cream-and-amber light theme, so there is nothing to switch. Dark mode is not available.")
+    word = {"light": "Light (warm cream)", "dark": "Dark (warm charcoal)", "system": "System"}[a.theme]
+    return ToolResult(f"Switched to the {word} theme.", ui=[{"type": "theme", "value": a.theme}])
 
 
 # --------------------------------------------------------------------------------------------- reading the user's data sources

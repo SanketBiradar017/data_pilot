@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { api, tokenStore } from "../../api/client";
+import { setTheme } from "../../lib/theme";
 import { applyStreamEvent, newRequestId, pilotApi, streamChat, type PilotConversation, type PilotEvent, type PilotMessage, type UiAction } from "../../lib/pilot";
 
 const LS = "datapilot.pilot";
@@ -42,6 +43,7 @@ export function PilotProvider({ children }: { children: ReactNode }) {
   const runUi = useCallback((acts: UiAction[] | undefined) => {
     for (const a of acts ?? []) {
       if (a.type === "navigate") nav(a.to);
+      else if (a.type === "theme") { setTheme(a.value); if (tokenStore.get()) api.put("/settings", { theme: a.value }).catch(() => undefined); }
       else if (a.type === "download") api.download(`/reports/${a.report_id}/download`, `${a.title}.${a.format}`).catch(() => undefined);
       else if (a.type === "refresh") qc.invalidateQueries({ queryKey: [a.what] });
     }

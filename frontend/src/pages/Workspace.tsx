@@ -47,7 +47,7 @@ export default function Workspace() {
               className={`rounded-full border px-3 py-1 text-xs font-medium transition ${selected.includes(d.id) ? "border-brand-600 bg-brand-600 text-white" : "border-slate-300 text-slate-600 hover:border-brand-400 dark:border-white/15 dark:text-slate-300"}`}>{d.name}</button>))}
         </div>
         <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-brand-500/30 bg-brand-50/50 px-4 py-3 dark:bg-brand-500/5">
-          <div className="min-w-0 flex-1"><p className="text-sm font-semibold">Autonomous Data Analyst</p><p className="text-xs text-slate-500">Upload your data, let AI investigate, discover what matters. No questions needed.</p></div>
+          <div className="min-w-0 flex-1"><p className="break-words text-sm font-semibold">Autonomous Data Analyst</p><p className="text-xs text-slate-500">Upload your data, let AI investigate, discover what matters. No questions needed.</p></div>
           <button type="button" className="btn-primary" disabled={busy || !selected.length} onClick={() => { setQuestion(AUTO_QUESTION); run.mutate(AUTO_QUESTION); }}>{busy ? <Spinner /> : <Wand2 className="h-4 w-4" />} Analyse my data</button>
         </div>
         <form onSubmit={(e) => { e.preventDefault(); run.mutate(undefined); }} className="flex flex-col gap-3 sm:flex-row">

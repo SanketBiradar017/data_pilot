@@ -20,7 +20,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function Card({ title, action, children, className, pad = true }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; pad?: boolean }) {
   return (
-    <section className={clsx("card animate-fadeUp ", className)}>
+    <section className={clsx("card min-w-0 animate-fadeUp", className)}>
       {(title || action) && (
         <header className="flex items-center justify-between border-b border-slate-100 px-5 py-3 dark:border-white/5">
           <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">{title}</h2>

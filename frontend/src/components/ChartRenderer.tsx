@@ -36,7 +36,8 @@ function Heatmap({ spec }: { spec: ChartSpec }) {
   );
 }
 
-export function ChartRenderer({ spec, height = 260 }: { spec: ChartSpec; height?: number }) {
+/** `onSelect` (optional) makes bars, slices and line points clickable and reports the clicked category: used for dashboard drill-down and cross-filtering. */
+export function ChartRenderer({ spec, height = 260, onSelect, bare = false }: { spec: ChartSpec; height?: number | string; onSelect?: (label: string) => void; bare?: boolean }) {
   const { mode } = useNumFmt();                 // re-render when the number format changes
   const [hidden, setHidden] = useState<string[]>([]);
   const ref = useRef<HTMLDivElement>(null);
@@ -64,7 +65,7 @@ export function ChartRenderer({ spec, height = 260 }: { spec: ChartSpec; height?
       <ResponsiveContainer width="100%" height={height}>
         {spec.type === "pie" ? (
           <PieChart>
-            <Pie isAnimationActive animationDuration={700} animationEasing="ease-out" data={spec.data} dataKey={ys[0]} nameKey={spec.x} innerRadius="55%" outerRadius="85%" paddingAngle={2}>
+            <Pie onClick={onSelect ? (d: any) => onSelect(String(d?.payload?.[spec.x] ?? d?.name)) : undefined} style={onSelect ? { cursor: "pointer" } : undefined} isAnimationActive animationDuration={700} animationEasing="ease-out" data={spec.data} dataKey={ys[0]} nameKey={spec.x} innerRadius="55%" outerRadius="85%" paddingAngle={2}>
               {spec.data.map((_, i) => <Cell key={i} fill={spec.colors?.[i] ?? PALETTE[i % PALETTE.length]} />)}
             </Pie>
             <Tooltip content={<ChartTooltip pieTotal={spec.data.reduce((n, d) => n + (Number(d[ys[0]]) || 0), 0)} />} /><Legend wrapperStyle={{ fontSize: 12 }} />
@@ -91,7 +92,7 @@ export function ChartRenderer({ spec, height = 260 }: { spec: ChartSpec; height?
             {spec.line && spec.line.length === 2 && spec.line[0][spec.x] === 0 ? <ReferenceLine y={0} stroke={C.axis} /> : null}
           </ComposedChart>
         ) : spec.type === "line" ? (
-          <LineChart data={spec.data} {...common}>
+          <LineChart data={spec.data} {...common} style={onSelect ? { cursor: "pointer" } : undefined} onClick={onSelect ? (st: any) => st?.activeLabel != null && onSelect(String(st.activeLabel)) : undefined}>
             <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--chart-grid) / .7)" vertical={false} />
             <XAxis dataKey={spec.x} tick={axis} minTickGap={28} />
             <YAxis tick={axis} tickFormatter={(v) => money(v)} width={yWidth(ys)} />
@@ -118,7 +119,7 @@ export function ChartRenderer({ spec, height = 260 }: { spec: ChartSpec; height?
             <YAxis tick={axis} tickFormatter={(v) => money(v)} width={yWidth(ys)} />
             <Tooltip content={<ChartTooltip xKey={spec.x} />} cursor={{ fill: "rgb(var(--chart-cursor) / .07)" }} />{legend}
             {ys.map((y, i) => (
-              <Bar isAnimationActive animationDuration={700} animationEasing="ease-out" key={y} hide={hidden.includes(y)} dataKey={y} fill={PALETTE[i % PALETTE.length]} radius={[4, 4, 0, 0]} maxBarSize={48}>
+              <Bar onClick={onSelect ? (d: any) => onSelect(String(d?.payload?.[spec.x] ?? d?.[spec.x])) : undefined} style={onSelect ? { cursor: "pointer" } : undefined} isAnimationActive animationDuration={700} animationEasing="ease-out" key={y} hide={hidden.includes(y)} dataKey={y} fill={PALETTE[i % PALETTE.length]} radius={[4, 4, 0, 0]} maxBarSize={48}>
                 {spec.signed && spec.data.map((d, k) => <Cell key={k} fill={(d[y] ?? 0) >= 0 ? C.pos : C.neg} />)}
               </Bar>))}
             {spec.signed && <ReferenceLine y={0} stroke={C.axis} />}
@@ -129,8 +130,8 @@ export function ChartRenderer({ spec, height = 260 }: { spec: ChartSpec; height?
     );
   }
   return (
-    <figure ref={ref} className="group">
-      <figcaption className="mb-2 flex items-center justify-between">
+    <figure ref={ref} className={`group ${typeof height === "string" ? "h-full" : ""}`}>
+      <figcaption className={`mb-2 flex items-center justify-between ${bare ? "sr-only" : ""}`}>
         <span className="text-sm font-medium text-slate-700 dark:text-slate-200">{spec.title}</span>
         <button onClick={exportCsv} className="rounded p-1 text-slate-400 opacity-0 transition hover:text-brand-600 group-hover:opacity-100 focus:opacity-100" title="Download chart data (CSV)" aria-label="Download chart data"><Download className="h-4 w-4" /></button>
       </figcaption>

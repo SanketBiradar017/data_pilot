@@ -201,6 +201,22 @@ def ingest_sql(db: Session, user: User, url: str, query: str | None, table: str 
     return ds
 
 
+def ingest_frame(db: Session, user: User, df: pd.DataFrame, *, name: str, source_type: str, original: str, notes: list[str] | None = None) -> Dataset:
+    """Create a dataset from an in-memory table (connected sources). Applies the same plan limits as an upload."""
+    ent.check_limit(db, user, "max_datasets")
+    ent.check_limit(db, user, "storage_mb", max(len(df) * max(len(df.columns), 1) * 8, 1) / 1048576)
+    return _persist_table(db, user, df, name=name, source_type=source_type, original=original, checksum="", notes=notes)
+
+
+def replace_table(db: Session, ds: Dataset, df: pd.DataFrame, note: str = "") -> None:
+    """Swap a table dataset's data for a fresh pull (scheduled refresh). Keeps id, name and owner so dashboards, reports and shares keep working.
+    Cleaning steps the user applied earlier are not re-applied: the new data replaces the old and the log records that."""
+    df = infer_types(df)
+    _refresh_stats(ds, df)
+    ds.cleaning_log = [*(ds.cleaning_log or [])[-20:], {"op": "refresh", "message": note or "Data refreshed from source"}]
+    db.commit()
+
+
 def clean(db: Session, user: User, ds: Dataset, op: str, column: str | None, strategy: str | None) -> dict:
     df = load_df(ds)
     new_df, msg = apply_operation(df, op, column, strategy)

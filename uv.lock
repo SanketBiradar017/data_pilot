@@ -387,6 +387,7 @@ dependencies = [
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "sqlalchemy" },
     { name = "statsmodels" },
+    { name = "tzdata" },
     { name = "uvicorn", extra = ["standard"] },
     { name = "xlsxwriter" },
 ]
@@ -427,6 +428,7 @@ requires-dist = [
     { name = "scipy", specifier = ">=1.17.1" },
     { name = "sqlalchemy", specifier = ">=2.0,<3.0" },
     { name = "statsmodels", specifier = ">=0.15.0" },
+    { name = "tzdata", specifier = ">=2026.6" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.30,<1.0" },
     { name = "xlsxwriter", specifier = ">=3.3.1" },
 ]

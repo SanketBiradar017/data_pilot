@@ -91,6 +91,20 @@ docker compose up --build       # → http://localhost:8000
 | `LLM_MODEL`, `LLM_TEMPERATURE`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY` | — | LLM is optional and only assists routing, SQL drafting and answer wording |
 | `TEST_DATABASE_URL` | SQLite temp | tests only; point at PostgreSQL to run the suite there |
 
+## Google Sheets setup (optional)
+
+Connect a Google account, pick spreadsheets/worksheets, import them and keep them in sync (15 min · hourly · daily · weekly · monthly).
+DataPilot requests **read-only** scopes (`spreadsheets.readonly`, `drive.metadata.readonly`) and stores tokens encrypted.
+
+1. Google Cloud Console → create/select a project → enable **Google Sheets API** and **Google Drive API**.
+2. *APIs & Services → OAuth consent screen* (add the scopes above; add yourself as a test user while in "Testing").
+3. *Credentials → Create credentials → OAuth client ID → Web application*. Add the authorised redirect URI shown on
+   **Data sources → Google Sheets** (default `<public_url>/api/v1/integrations/google/callback`, e.g. `http://localhost:5173/api/v1/integrations/google/callback`).
+4. Put the client id/secret in `.env` (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`), restart the backend.
+
+Refreshes run in a background thread (`SCHEDULER_ENABLED`, default on). Failed refreshes retry after 2, 10 and 30 minutes, then the owner is notified (in-app bell + email when SMTP is configured).
+Run **one** backend process per database for scheduling, or several: jobs are claimed atomically so a dataset is never refreshed twice at once.
+
 ## Tests
 
 ```bash

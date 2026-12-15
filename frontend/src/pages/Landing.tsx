@@ -2,6 +2,7 @@ import { ArrowRight, BarChart3, BrainCircuit, Database, FileText, FileUp, GitBra
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Reveal } from "../components/Motion";
+import { ThemeToggle } from "../components/ThemeToggle";
 
 const AGENTS = ["Planner", "Ingestion", "Profiler", "Cleaning", "SQL", "Analytics", "Research", "Visualization", "Validation", "Report"];
 
@@ -46,6 +47,7 @@ export default function Landing() {
           <nav className="flex items-center gap-1 text-sm">
             <a href="#features" className="hidden rounded-lg px-3 py-2 text-slate-400 transition hover:text-white sm:block">Features</a>
             <a href="#how" className="hidden rounded-lg px-3 py-2 text-slate-400 transition hover:text-white sm:block">How it works</a>
+            <ThemeToggle className="text-slate-400 hover:text-white" />
             <Link to="/login" className="hidden whitespace-nowrap rounded-lg px-3 py-2 text-slate-300 transition hover:text-white sm:block">Sign in</Link>
             <Link to="/login?mode=register" className="btn-primary whitespace-nowrap">Get started</Link>
           </nav>

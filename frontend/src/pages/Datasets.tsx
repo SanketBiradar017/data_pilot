@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Database, FileText, Link2, Table2, Trash2, UploadCloud, Wand2 } from "lucide-react";
+import { Database, FileSpreadsheet, FileText, Link2, Table2, Trash2, UploadCloud, Wand2 } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import { useDatasets } from "../components/DatasetPicker";
+import GoogleSheets from "../components/integrations/GoogleSheets";
 import { Badge, Card, Empty, ErrorNote, Loading, PageHeader, Spinner } from "../components/ui";
 import { ago, bytes, scoreColor } from "../lib/format";
 import type { Dataset } from "../lib/types";
@@ -60,7 +61,8 @@ function SqlConnect() {
 export default function DatasetsPage() {
   const qc = useQueryClient();
   const { data = [], isLoading, error } = useDatasets();
-  const [tab, setTab] = useState<"upload" | "sql">("upload");
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<"upload" | "sql" | "google">(params.get("google") ? "google" : "upload");
   const del = useMutation({ mutationFn: (id: number) => api.del(`/datasets/${id}`), onSuccess: () => { qc.invalidateQueries({ queryKey: ["datasets"] }); qc.invalidateQueries({ queryKey: ["overview"] }); } });
   const sample = useMutation({ mutationFn: () => api.post<Dataset>("/datasets/load-sample"), onSuccess: () => qc.invalidateQueries({ queryKey: ["datasets"] }) });
 
@@ -68,11 +70,11 @@ export default function DatasetsPage() {
     <>
       <PageHeader title="Data sources" subtitle="Upload files, connect databases, and manage everything the agents can analyze." />
       <Card className="mb-6">
-        <div className="mb-4 flex gap-2">
-          {([["upload", "Upload files", UploadCloud], ["sql", "SQL database", Database]] as const).map(([id, label, I]) => (
+        <div className="mb-4 flex flex-wrap gap-2">
+          {([["upload", "Upload files", UploadCloud], ["sql", "SQL database", Database], ["google", "Google Sheets", FileSpreadsheet]] as const).map(([id, label, I]) => (
             <button key={id} onClick={() => setTab(id)} className={tab === id ? "btn-primary" : "btn-ghost"}><I className="h-4 w-4" /> {label}</button>))}
         </div>
-        {tab === "upload" ? <UploadZone /> : <SqlConnect />}
+        {tab === "upload" ? <UploadZone /> : tab === "sql" ? <SqlConnect /> : <GoogleSheets />}
       </Card>
       {isLoading ? <Loading /> : error ? <ErrorNote error={error} /> : data.length === 0 ? (
         <Empty icon={Table2} title="No data yet" text="Upload a file above, or try the bundled demo sales dataset (1,200 orders with realistic quality issues)." action={<><button className="btn-primary" onClick={() => sample.mutate()} disabled={sample.isPending}>{sample.isPending && <Spinner />} Load demo dataset</button><div className="mt-3"><ErrorNote error={sample.error} /></div></>} />

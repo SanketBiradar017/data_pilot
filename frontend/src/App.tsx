@@ -1,12 +1,17 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import Layout from "./components/Layout";
 import { Loading } from "./components/ui";
 import { useAuth } from "./lib/auth";
+import { NEXT_KEY } from "./lib/shared";
 import AdminPage from "./pages/AdminPage";
 import Advanced from "./pages/Advanced";
 import Billing from "./pages/Billing";
 import Chat from "./pages/Chat";
 import DatasetDetail from "./pages/DatasetDetail";
+import SharedDashboard from "./pages/SharedDashboard";
+import Dashboards from "./pages/Dashboards";
+import DashboardView from "./pages/DashboardView";
 import Datasets from "./pages/Datasets";
 import GeoRevenue from "./pages/GeoRevenue";
 import History, { HistoryDetail } from "./pages/History";
@@ -22,18 +27,25 @@ import Workspace from "./pages/Workspace";
 
 export default function App() {
   const { user, loading } = useAuth();
+  const nav = useNavigate();
+  useEffect(() => {   // back to a private share link after signing in
+    if (!user) return;
+    try { const n = sessionStorage.getItem(NEXT_KEY); if (n && n.startsWith("/s/")) { sessionStorage.removeItem(NEXT_KEY); nav(n, { replace: true }); } } catch { /* ignore */ }
+  }, [user, nav]);
   if (loading) return <Loading />;
   if (!user) return (
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/verify" element={<VerifyEmail />} />
+      <Route path="/s/:token" element={<SharedDashboard />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );
   return (
     <Routes>
       <Route path="/verify" element={<VerifyEmail />} />
+      <Route path="/s/:token" element={<SharedDashboard />} />
       <Route element={<Layout />}>
         <Route index element={<Overview />} />
         <Route path="datasets" element={<Datasets />} />
@@ -41,6 +53,8 @@ export default function App() {
         <Route path="workspace" element={<Workspace />} />
         <Route path="advanced" element={<Advanced />} />
         <Route path="intelligence" element={<Intelligence />} />
+        <Route path="dashboards" element={<Dashboards />} />
+        <Route path="dashboards/:id" element={<DashboardView />} />
         <Route path="geo-revenue" element={<GeoRevenue />} />
         <Route path="chat" element={<Chat />} />
         <Route path="sql" element={<SqlEditor />} />

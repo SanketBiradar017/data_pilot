@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, BarChart3, BrainCircuit, Calculator, CreditCard, Database, FileText, Globe2, History, LayoutDashboard, LogOut, Menu, MessageSquare, Settings, ShieldCheck, Sparkles, Terminal, X } from "lucide-react";
+import { ArrowLeft, BarChart3, BrainCircuit, Calculator, CreditCard, Database, FileText, Globe2, History, LayoutDashboard, LogOut, Menu, MessageSquare, PanelsTopLeft, Settings, ShieldCheck, Sparkles, Terminal, X } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { api } from "../api/client";
@@ -10,6 +10,8 @@ import type { BillingMe } from "../lib/types";
 import { ADMIN_NAV } from "../pages/admin/nav";
 import { PilotLauncher, PilotPanel, Plane } from "./pilot/PilotPanel";
 import { PilotProvider, usePilot } from "./pilot/PilotProvider";
+import NotificationBell from "./NotificationBell";
+import { ThemeToggle } from "./ThemeToggle";
 
 const NAV: { to: string; label: string; icon: typeof Database; end?: boolean; feature?: string }[] = [
   { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
@@ -20,6 +22,7 @@ const NAV: { to: string; label: string; icon: typeof Database; end?: boolean; fe
   { to: "/geo-revenue", label: "Global Revenue Intelligence", icon: Globe2 },
   { to: "/chat", label: "Ask your data", icon: MessageSquare, feature: "ai_chat" },
   { to: "/sql", label: "SQL editor", icon: Terminal, feature: "sql_analysis" },
+  { to: "/dashboards", label: "Dashboards", icon: PanelsTopLeft },
   { to: "/reports", label: "Reports", icon: FileText },
   { to: "/history", label: "History", icon: History },
   { to: "/billing", label: "Plan & billing", icon: CreditCard },
@@ -67,7 +70,7 @@ function LayoutInner() {
       ))}
       <button type="button" onClick={() => { pilot.setOpen(!pilot.open); setOpen(false); }} aria-pressed={pilot.open}
         className={clsx("group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200", pilot.open ? "bg-side-fg/10 text-side-fg" : "text-side-fg/70 hover:bg-side-fg/5 hover:text-side-fg")}>
-        <Plane className="pilot-plane-nav" /> AI Pilot <span className="ml-auto rounded-full bg-brand-600 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-white">new</span>
+        <Plane className="pilot-plane-nav" /> AI Pilot
       </button>
       {isAdmin && <><div className="my-2 border-t border-side-fg/10" />{link("/admin/overview", "Super admin", ShieldCheck)}</>}
       </>)}
@@ -87,6 +90,8 @@ function LayoutInner() {
           <div className="flex items-center gap-3 rounded-lg px-2 py-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-sm font-semibold text-white">{(user?.name || user?.email || "?")[0].toUpperCase()}</span>
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-side-fg">{user?.name}</p><p className="truncate text-xs text-side-fg/60">{user?.email}</p></div>
+            <NotificationBell className="text-side-fg/60 hover:text-side-fg" />
+            <ThemeToggle className="text-side-fg/60 hover:text-side-fg" />
             <button onClick={logout} className="rounded p-1.5 text-side-fg/60 hover:bg-side-fg/10 hover:text-side-fg" aria-label="Sign out"><LogOut className="h-4 w-4" /></button>
           </div>
         </div>
@@ -102,7 +107,7 @@ function LayoutInner() {
         {pathname.startsWith("/chat") || pathname.startsWith("/geo-revenue") ? (
           <main className="min-h-0 flex-1 overflow-hidden"><div key={pathname} className="page-enter h-full"><Outlet /></div></main>
         ) : (
-          <main className="min-h-0 flex-1 overflow-y-auto"><div key={pathname} className="page-enter w-full max-w-[1680px] px-4 py-6 sm:px-8 sm:py-8"><Outlet /></div></main>
+          <main className="min-h-0 flex-1 overflow-y-auto"><div key={pathname} className="page-enter w-full px-4 py-6 sm:px-8 sm:py-8"><Outlet /></div></main>
         )}
       </div>
       <PilotLauncher />

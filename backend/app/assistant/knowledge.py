@@ -21,7 +21,7 @@ TOPICS: dict[str, tuple[tuple[str, ...], str]] = {
                 "Reports are PDF or Excel. Open an analysis or the executive summary and choose PDF/Excel, then find it under Reports. The PDF has an overview, performance, risks, up to five prioritised actions and a technical appendix."),
     "sql": (("sql editor", "run sql", "write sql", "query"), "The SQL editor runs read-only SELECT queries across your data sources. Anything that writes or reads files is blocked."),
     "theme": (("theme", "dark mode", "light mode", "appearance", "colours", "colors", "dark"),
-              "DataPilot AI has one theme: a calm warm cream background with white cards and an amber accent. There is no dark mode and nothing to switch."),
+              "DataPilot has two themes: Light (warm cream with white cards) and Dark (warm charcoal), both with an amber accent. Say “dark mode” or “light mode”, use the sun/moon button in the sidebar, or choose it in Settings."),
     "security": (("security", "privacy", "private", "safe", "who can see", "isolation", "secure"),
                  "Your data is private to your account. SQL is read-only and sandboxed, uploads are validated, and my own actions are limited to your data. Changes (like deleting a data source) always need your confirmation."),
     "limits": (("limit", "quota", "plan", "billing", "pricing", "upgrade"), "Plans set limits for data sources, file size, storage, AI analyses, reports and chat messages per month. See Plan & billing for your usage."),

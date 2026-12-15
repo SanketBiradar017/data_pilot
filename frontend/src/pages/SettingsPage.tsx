@@ -3,26 +3,31 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { Badge, Card, ErrorNote, Loading, PageHeader, Spinner } from "../components/ui";
 import { useAuth } from "../lib/auth";
+import { setTheme, storedTheme, THEMES, type ThemePref } from "../lib/theme";
 import type { Settings, User } from "../lib/types";
 
 export default function SettingsPage() {
   const { setUser } = useAuth();
   const { data, isLoading, error } = useQuery({ queryKey: ["settings"], queryFn: () => api.get<Settings>("/settings") });
   const [name, setName] = useState("");
+  const [theme, setThemeState] = useState<ThemePref>(storedTheme());
   useEffect(() => { if (data) setName(data.user.name); }, [data]);
-  const save = useMutation({ mutationFn: () => api.put<User>("/settings", { name }), onSuccess: (u) => setUser(u) });
+  useEffect(() => { const f = () => setThemeState(storedTheme()); window.addEventListener("datapilot:theme", f); return () => window.removeEventListener("datapilot:theme", f); }, []);   // the sidebar toggle keeps the dropdown in sync
+  const choose = (t: ThemePref) => { setThemeState(t); setTheme(t); };   // applies immediately and remembers it
+  const save = useMutation({ mutationFn: () => api.put<User>("/settings", { name, theme }), onSuccess: (u) => { setUser(u); setTheme(theme); } });
   if (isLoading) return <Loading />;
   if (!data) return <ErrorNote error={error} />;
   const s = data.system;
   const row = (k: string, v: React.ReactNode) => <div className="flex justify-between gap-4 border-b border-slate-100 py-2.5 text-sm last:border-0 dark:border-white/5"><dt className="text-slate-500">{k}</dt><dd className="text-right font-medium">{v}</dd></div>;
   return (
     <>
-      <PageHeader title="Settings" subtitle="Profile and system configuration." />
+      <PageHeader title="Settings" subtitle="Profile, appearance and system configuration." />
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card title="Profile">
+        <Card title="Profile & appearance">
           <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
             <div><label className="label" htmlFor="nm">Display name</label><input id="nm" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></div>
             <div><label className="label">Email</label><input className="input" value={data.user.email} disabled /></div>
+            <div><label className="label" htmlFor="th">Theme</label><select id="th" className="input" value={theme} onChange={(e) => choose(e.target.value as ThemePref)}>{THEMES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</select></div>
             <ErrorNote error={save.error} />
             <button className="btn-primary" disabled={save.isPending}>{save.isPending && <Spinner />} {save.isSuccess ? "Saved ✓" : "Save changes"}</button>
           </form>

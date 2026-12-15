@@ -36,7 +36,11 @@ async def lifespan(app: FastAPI):
         prune_usage_logs(_db)
     log.info("Database: %s", settings.database_url.split("@")[-1])
     log.info("%s started (env=%s, llm=%s)", settings.app_name, settings.app_env, settings.llm_provider)
+    from backend.app.services import scheduler
+
+    scheduler.start()
     yield
+    scheduler.stop()
 
 
 app = FastAPI(title=settings.app_name, version="1.0.0", lifespan=lifespan,

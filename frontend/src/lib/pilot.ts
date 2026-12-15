@@ -4,6 +4,7 @@ import type { ChartSpec } from "./types";
 
 export type UiAction =
   | { type: "navigate"; to: string }
+  | { type: "theme"; value: "light" | "dark" | "system" }
   | { type: "download"; report_id: number; format: string; title: string }
   | { type: "refresh"; what: string };
 export interface PilotAction { id: string; tool: string; summary: string; expires_in_minutes?: number }

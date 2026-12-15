@@ -74,7 +74,7 @@ def test_navigation_and_theme_are_instant_ui_actions(client, auth, cid):
     m = final(stream(client, auth, "open the SQL editor", conversation_id=cid))
     assert m["payload"]["ui"] == [{"type": "navigate", "to": "/sql"}] and m["payload"]["tool"] == "navigate" and m["content"] == "Opening the SQL editor."
     m = final(stream(client, auth, "switch to dark mode", conversation_id=cid))
-    assert "single" in m["content"] and "not available" in m["content"] and not m["payload"].get("ui")   # one theme: nothing to switch
+    assert m["payload"]["ui"] == [{"type": "theme", "value": "dark"}] and "Dark" in m["content"]
     m = final(stream(client, auth, "open the banana page", conversation_id=cid))
     assert "don't know a page" in m["content"] and not m["payload"].get("ui")
 

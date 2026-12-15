@@ -98,7 +98,7 @@ def test_page_resolution_and_unknown_page():
 def test_help_topics_come_from_the_product_knowledge():
     assert "CSV" in find("which file types can I upload")[1]
     assert find("tell me about quantum physics") is None
-    assert "no dark mode" in find("how do i change the theme")[1] and "cream" in find("how do i change the theme")[1]
+    assert "Light" in find("how do i change the theme")[1] and "Dark" in find("how do i change the theme")[1]
 
 
 class TestLlmRefine:

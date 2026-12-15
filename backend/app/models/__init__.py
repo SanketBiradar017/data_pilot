@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, text
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.db.base import Base
@@ -324,3 +324,163 @@ class AssistantAction(Base):
     result: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Connection(Base):
+    """A linked external account (Google). Tokens are encrypted at rest and never returned by the API."""
+
+    __tablename__ = "connections"
+    __table_args__ = (UniqueConstraint("owner_id", "provider", "account_email", name="uq_connection_account"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    provider: Mapped[str] = mapped_column(String(20), default="google")
+    account_email: Mapped[str] = mapped_column(String(255))
+    access_token_enc: Mapped[str] = mapped_column(Text, default="")
+    refresh_token_enc: Mapped[str] = mapped_column(Text, default="")
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    scopes: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(20), default="active")   # active | revoked | error
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class DatasetSource(Base):
+    """Where a dataset came from and how it is kept fresh. One row per connected dataset."""
+
+    __tablename__ = "dataset_sources"
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("datasets.id", ondelete="CASCADE"), primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    connection_id: Mapped[int | None] = mapped_column(ForeignKey("connections.id", ondelete="SET NULL"), nullable=True)
+    provider: Mapped[str] = mapped_column(String(20), default="google_sheets")
+    spreadsheet_id: Mapped[str] = mapped_column(String(120), default="")
+    spreadsheet_name: Mapped[str] = mapped_column(String(255), default="")
+    worksheet_title: Mapped[str] = mapped_column(String(255), default="")
+    interval: Mapped[str] = mapped_column(String(10), default="off")          # off | 15m | 1h | 1d | 1w | 1M
+    notify_on_failure: Mapped[bool] = mapped_column(Boolean, default=True)
+    next_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
+    last_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_status: Mapped[str] = mapped_column(String(20), default="never")     # never | success | unchanged | retrying | failed
+    last_error: Mapped[str] = mapped_column(Text, default="")
+    last_checksum: Mapped[str] = mapped_column(String(64), default="")
+    consecutive_failures: Mapped[int] = mapped_column(Integer, default=0)
+    running_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)   # claim marker: one worker per job
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class RefreshRun(Base):
+    __tablename__ = "refresh_runs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("datasets.id", ondelete="CASCADE"), index=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    trigger: Mapped[str] = mapped_column(String(12), default="schedule")      # schedule | manual | retry | import
+    status: Mapped[str] = mapped_column(String(12), default="running")        # running | success | unchanged | failed
+    attempt: Mapped[int] = mapped_column(Integer, default=1)
+    rows: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    rows_before: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    error: Mapped[str] = mapped_column(Text, default="")
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Notification(Base):
+    """In-app notification (refresh failures, report delivery problems)."""
+
+    __tablename__ = "notifications"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(30), default="info")
+    title: Mapped[str] = mapped_column(String(200))
+    body: Mapped[str] = mapped_column(Text, default="")
+    link: Mapped[str] = mapped_column(String(300), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Dashboard(Base):
+    __tablename__ = "dashboards"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    description: Mapped[str] = mapped_column(String(500), default="")
+    filters: Mapped[list] = mapped_column(JSON, default=list)   # global filter controls: [{column, label, kind: select|range}]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+
+
+class DashboardWidget(Base):
+    __tablename__ = "dashboard_widgets"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dashboard_id: Mapped[int] = mapped_column(ForeignKey("dashboards.id", ondelete="CASCADE"), index=True)
+    dataset_id: Mapped[int | None] = mapped_column(ForeignKey("datasets.id", ondelete="SET NULL"), nullable=True)
+    type: Mapped[str] = mapped_column(String(10))           # kpi | bar | line | pie | table
+    title: Mapped[str] = mapped_column(String(120), default="")
+    config: Mapped[dict] = mapped_column(JSON, default=dict)
+    x: Mapped[int] = mapped_column(Integer, default=0)      # 12-column grid
+    y: Mapped[int] = mapped_column(Integer, default=0)
+    w: Mapped[int] = mapped_column(Integer, default=4)
+    h: Mapped[int] = mapped_column(Integer, default=3)
+
+
+class DashboardShare(Base):
+    """A revocable share link for one dashboard. Only a SHA-256 hash of the link token is stored; the token is shown once at creation."""
+
+    __tablename__ = "dashboard_shares"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dashboard_id: Mapped[int] = mapped_column(ForeignKey("dashboards.id", ondelete="CASCADE"), index=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    token_hint: Mapped[str] = mapped_column(String(8), default="")                 # last 4 characters, to tell links apart in the owner's list
+    label: Mapped[str] = mapped_column(String(80), default="")
+    access: Mapped[str] = mapped_column(String(10), default="public")              # public | private (signed-in users on the allow-list)
+    allowed_emails: Mapped[list] = mapped_column(JSON, default=list)
+    password_hash: Mapped[str] = mapped_column(String(100), default="")
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    can_filter: Mapped[bool] = mapped_column(Boolean, default=True)
+    can_drill: Mapped[bool] = mapped_column(Boolean, default=True)
+    can_export_pdf: Mapped[bool] = mapped_column(Boolean, default=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    view_count: Mapped[int] = mapped_column(Integer, default=0)
+    last_viewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class ReportSchedule(Base):
+    """A recurring emailed report built from a dashboard or a dataset."""
+
+    __tablename__ = "report_schedules"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    dashboard_id: Mapped[int | None] = mapped_column(ForeignKey("dashboards.id", ondelete="CASCADE"), nullable=True)
+    dataset_id: Mapped[int | None] = mapped_column(ForeignKey("datasets.id", ondelete="CASCADE"), nullable=True)
+    frequency: Mapped[str] = mapped_column(String(10), default="weekly")       # daily | weekly | monthly
+    time_of_day: Mapped[str] = mapped_column(String(5), default="08:00")      # HH:MM in `timezone`
+    weekday: Mapped[int] = mapped_column(Integer, default=0)                   # 0 = Monday (weekly)
+    day_of_month: Mapped[int] = mapped_column(Integer, default=1)              # 1-28 (monthly)
+    timezone: Mapped[str] = mapped_column(String(64), default="UTC")
+    formats: Mapped[list] = mapped_column(JSON, default=list)                  # pdf | xlsx | csv
+    recipients: Mapped[list] = mapped_column(JSON, default=list)
+    subject: Mapped[str] = mapped_column(String(200), default="")
+    message: Mapped[str] = mapped_column(String(500), default="")
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    next_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
+    last_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_status: Mapped[str] = mapped_column(String(10), default="never")      # never | success | partial | failed | retrying
+    consecutive_failures: Mapped[int] = mapped_column(Integer, default=0)
+    retry_recipients: Mapped[list] = mapped_column(JSON, default=list)         # who still needs this run's email (retry sends only to them)
+    running_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class ReportDelivery(Base):
+    __tablename__ = "report_deliveries"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    schedule_id: Mapped[int] = mapped_column(ForeignKey("report_schedules.id", ondelete="CASCADE"), index=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    trigger: Mapped[str] = mapped_column(String(10), default="schedule")       # schedule | retry | manual
+    status: Mapped[str] = mapped_column(String(10), default="running")         # running | success | partial | failed
+    attempt: Mapped[int] = mapped_column(Integer, default=1)
+    results: Mapped[list] = mapped_column(JSON, default=list)                  # [{email, ok, error}]
+    attachments: Mapped[list] = mapped_column(JSON, default=list)              # [{name, bytes}]
+    error: Mapped[str] = mapped_column(Text, default="")
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
