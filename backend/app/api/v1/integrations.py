@@ -33,9 +33,14 @@ def _conn_out(c: Connection) -> dict:
     return {"id": c.id, "provider": c.provider, "email": c.account_email, "status": c.status, "connected_at": _iso(c.created_at)}
 
 
-def _source_out(src: DatasetSource) -> dict:
+def _source_out(src: DatasetSource, db: Session | None = None) -> dict:
     iso = _iso
-    return {"dataset_id": src.dataset_id, "provider": src.provider, "connection_id": src.connection_id, "spreadsheet_id": src.spreadsheet_id,
+    label = ""
+    if src.provider == "database" and db is not None:
+        from backend.app.models import DatabaseConnection
+        from backend.app.services import database_sources as dbs
+        label = dbs.source_label(db.get(DatabaseConnection, src.db_connection_id) if src.db_connection_id else None, src)
+    return {"label": label, "dataset_id": src.dataset_id, "provider": src.provider, "connection_id": src.connection_id, "spreadsheet_id": src.spreadsheet_id,
             "spreadsheet_name": src.spreadsheet_name, "worksheet": src.worksheet_title, "interval": src.interval, "notify_on_failure": src.notify_on_failure,
             "next_run_at": iso(src.next_run_at), "last_run_at": iso(src.last_run_at), "last_status": src.last_status, "last_error": src.last_error,
             "consecutive_failures": src.consecutive_failures}
@@ -143,7 +148,7 @@ def google_import(body: ImportIn, db: Session = Depends(get_db), user: User = De
         db.add(RefreshRun(dataset_id=ds.id, owner_id=user.id, trigger="import", status="success", rows=ds.row_count, finished_at=datetime.now(UTC)))
         db.commit()
         refresh.configure(db, src, body.interval, body.notify_on_failure)
-        created.append({**ds_svc.serialize(ds), "source": _source_out(src)})
+        created.append({**ds_svc.serialize(ds), "source": _source_out(src, db)})
     return {"datasets": created}
 
 
@@ -155,14 +160,14 @@ class SourceIn(BaseModel):
 
 @router.get("/sources/{dataset_id}")
 def get_source(dataset_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
-    return _source_out(_own_source(db, user, dataset_id)[1])
+    return _source_out(_own_source(db, user, dataset_id)[1], db)
 
 
 @router.put("/sources/{dataset_id}")
 def put_source(dataset_id: int, body: SourceIn, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     _, src = _own_source(db, user, dataset_id)
     refresh.configure(db, src, body.interval, body.notify_on_failure)
-    return _source_out(src)
+    return _source_out(src, db)
 
 
 @router.post("/sources/{dataset_id}/refresh")
@@ -173,7 +178,7 @@ def refresh_now(dataset_id: int, db: Session = Depends(get_db), user: User = Dep
     src.running_since = datetime.now(UTC)
     db.commit()
     run = refresh.refresh_dataset(db, ds, src, "manual")
-    return {"run": _run_out(run), "dataset": ds_svc.serialize(ds), "source": _source_out(src)}
+    return {"run": _run_out(run), "dataset": ds_svc.serialize(ds), "source": _source_out(src, db)}
 
 
 def _run_out(r: RefreshRun) -> dict:

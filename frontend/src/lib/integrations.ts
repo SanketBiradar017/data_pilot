@@ -10,7 +10,7 @@ export interface GoogleStatus { configured: boolean; redirect_uri: string; conne
 export interface SheetFile { id: string; name: string; modified: string | null; owner: string }
 export interface Worksheet { id: number; title: string; rows: number | null; columns: number | null }
 export interface SourceInfo {
-  dataset_id: number; connection_id: number | null; spreadsheet_id: string; spreadsheet_name: string; worksheet: string; interval: Interval;
+  provider?: string; label?: string; dataset_id: number; connection_id: number | null; spreadsheet_id: string; spreadsheet_name: string; worksheet: string; interval: Interval;
   notify_on_failure: boolean; next_run_at: string | null; last_run_at: string | null; last_status: "never" | "success" | "unchanged" | "retrying" | "failed";
   last_error: string; consecutive_failures: number;
 }

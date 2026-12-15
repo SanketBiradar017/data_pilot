@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Download, Sparkles, Wand2 } from "lucide-react";
+import { ArrowLeft, Download, LayoutDashboard, Sparkles, Wand2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { api } from "../api/client";
 import { HistogramTooltip } from "../components/ChartTooltip";
@@ -25,6 +25,7 @@ const FIX_OP: Record<string, string> = { fill_missing: "fill_missing", drop_dupl
 export default function DatasetDetail() {
   const id = Number(useParams().id);
   const qc = useQueryClient();
+  const nav = useNavigate();
   const [tab, setTab] = useState<"preview" | "profile" | "quality" | "refresh">("preview");
   const [page, setPage] = useState(0);
   const ds = useQuery({ queryKey: ["dataset", id], queryFn: () => api.get<Dataset>(`/datasets/${id}`) });
@@ -33,6 +34,7 @@ export default function DatasetDetail() {
     mutationFn: (b: { op: string; column?: string | null; strategy?: string }) => api.post<{ message: string; quality_before: number; quality_after: number; dataset: Dataset }>(`/datasets/${id}/clean`, b),
     onSuccess: (r) => { qc.setQueryData(["dataset", id], r.dataset); qc.invalidateQueries({ queryKey: ["datasets"] }); qc.invalidateQueries({ queryKey: ["overview"] }); },
   });
+  const dash = useMutation({ mutationFn: () => api.post<{ id: number }>("/dashboards/auto", { dataset_id: id }), onSuccess: (r) => nav(`/dashboards/${r.id}`) });
   if (ds.isLoading) return <Loading />;
   if (!ds.data) return <ErrorNote error={ds.error} />;
   const d = ds.data, p = d.profile, q = d.quality;
@@ -44,12 +46,13 @@ export default function DatasetDetail() {
         actions={<>
           {d.kind === "table" && <button className="btn-ghost" onClick={() => api.download(`/datasets/${id}/download`, `${d.table_name}.csv`)}><Download className="h-4 w-4" /> CSV</button>}
           {d.kind === "table" && <Link to={`/workspace?dataset=${id}&auto=1`} className="btn-primary"><Wand2 className="h-4 w-4" /> Analyse my data</Link>}
+          {d.kind === "table" && <button className="btn-ghost" disabled={dash.isPending} onClick={() => dash.mutate()}>{dash.isPending ? <Spinner /> : <LayoutDashboard className="h-4 w-4" />} Create dashboard</button>}
           <Link to={`/workspace?dataset=${id}`} className="btn-ghost"><Sparkles className="h-4 w-4" /> Ask a question</Link></>} />
       {d.kind === "document" ? (
         <div className="space-y-5"><Card title="Extracted text"><pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap text-sm leading-relaxed">{pv.data?.text ?? p?.preview}</pre></Card><DuplicateAnalysis datasetId={id} kind="document" /></div>
       ) : (
         <>
-          <Tabs value={tab} onChange={setTab} tabs={[{ id: "preview", label: "Preview" }, { id: "profile", label: "Profile" }, { id: "quality", label: `Data quality${q ? ` · ${q.score}` : ""}` }, ...(d.source_type === "google_sheets" ? [{ id: "refresh" as const, label: "Refresh" }] : [])]} />
+          <Tabs value={tab} onChange={setTab} tabs={[{ id: "preview", label: "Preview" }, { id: "profile", label: "Profile" }, { id: "quality", label: `Data quality${q ? ` · ${q.score}` : ""}` }, ...((d.source_type === "google_sheets" || d.source_type === "database") ? [{ id: "refresh" as const, label: "Refresh" }] : [])]} />
           {tab === "refresh" && <RefreshPanel datasetId={id} />}
           {tab === "preview" && (
             <Card pad={false}>

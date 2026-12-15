@@ -105,6 +105,14 @@ DataPilot requests **read-only** scopes (`spreadsheets.readonly`, `drive.metadat
 Refreshes run in a background thread (`SCHEDULER_ENABLED`, default on). Failed refreshes retry after 2, 10 and 30 minutes, then the owner is notified (in-app bell + email when SMTP is configured).
 Run **one** backend process per database for scheduling, or several: jobs are claimed atomically so a dataset is never refreshed twice at once.
 
+## Direct database connections
+
+**Databases** in the sidebar connects PostgreSQL, MySQL/MariaDB, SQL Server (by URL or host/credentials) and SQLite (by file upload). Tables are discovered automatically (columns, keys, relationships); tables or a custom query can be imported as refreshable dataset snapshots, which then work with analysis, chat, dashboards (one-click auto dashboard), reports and scheduled refresh.
+
+Security: credentials are Fernet-encrypted; hosts are resolved and checked (SSRF) - loopback/private ranges are blocked unless `DB_ALLOW_PRIVATE_HOSTS` or `DB_ALLOWED_HOSTS` allows them, and link-local/metadata addresses are always blocked; only validated `SELECT` queries run, inside read-only sessions, with timeouts and row caps; connections are private to their owner. Use a read-only database login. SQL Server has no session-level read-only mode, so the login's permissions are the only guard there.
+
+Limitations: natural-language questions run on imported snapshots, not live against the remote DB. PostgreSQL and SQL Server paths are unit-tested but were not verified against live servers (MySQL and SQLite were).
+
 ## Tests
 
 ```bash

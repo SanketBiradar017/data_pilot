@@ -37,6 +37,7 @@ export const api = {
   put: <T>(p: string, body: unknown) => request<T>(p, { method: "PUT", body: JSON.stringify(body) }),
   patch: <T>(p: string, body: unknown) => request<T>(p, { method: "PATCH", body: JSON.stringify(body) }),
   del: <T = void>(p: string) => request<T>(p, { method: "DELETE" }),
+  upload2: <T>(p: string, form: FormData) => request<T>(p, { method: "POST", body: form }),
   upload: <T>(p: string, file: File) => { const f = new FormData(); f.append("file", file); return request<T>(p, { method: "POST", body: f }); },
   /** Authenticated file download (reports, CSV). Pass `body` to POST. */
   async download(path: string, fallbackName: string, body?: unknown) {

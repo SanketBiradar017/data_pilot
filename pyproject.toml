@@ -36,6 +36,8 @@ dependencies = [
     "statsmodels>=0.15.0",
     "cryptography>=43",
     "tzdata>=2026.6",
+    "pymysql>=1.2.4",
+    "pymssql>=2.4.8",
 ]
 
 [project.optional-dependencies]

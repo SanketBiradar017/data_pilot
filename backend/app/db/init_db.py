@@ -16,6 +16,12 @@ _ADDED_COLUMNS = {
         ("email_verified", "BOOLEAN NOT NULL DEFAULT TRUE"),
     ],
     "llm_usage": [("api_key_id", "INTEGER")],
+    "dataset_sources": [
+        ("db_connection_id", "INTEGER"),
+        ("source_schema", "VARCHAR(128) NOT NULL DEFAULT ''"),
+        ("source_table", "VARCHAR(128) NOT NULL DEFAULT ''"),
+        ("source_query", "TEXT NOT NULL DEFAULT ''"),
+    ],
 }
 
 

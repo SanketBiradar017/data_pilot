@@ -12,6 +12,7 @@ from backend.app.api.v1 import (
     chat,
     dashboard,
     dashboards,
+    databases,
     datasets,
     duplicates,
     geo_revenue,
@@ -36,6 +37,7 @@ api_router.include_router(datasets.router, prefix="/datasets", tags=["Datasets"]
 api_router.include_router(duplicates.router, prefix="/datasets", tags=["Duplicates"], dependencies=[Depends(require_feature("data_cleaning"))])
 api_router.include_router(advanced.router, prefix="/advanced", tags=["Advanced analytics"], dependencies=[Depends(require_feature("eda"))])
 api_router.include_router(intelligence.router, prefix="/intelligence", tags=["AI intelligence"], dependencies=[Depends(require_feature("ai_agents"))])
+api_router.include_router(databases.router, prefix="/databases", tags=["Database connections"])
 api_router.include_router(integrations.router, prefix="/integrations", tags=["Integrations"])
 api_router.include_router(geo_revenue.router, prefix="/geo-revenue", tags=["Global revenue"])
 api_router.include_router(sql.router, prefix="/sql", tags=["SQL"], dependencies=[Depends(require_feature("sql_analysis"))])

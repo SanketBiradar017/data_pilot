@@ -363,6 +363,10 @@ class DatasetSource(Base):
     last_checksum: Mapped[str] = mapped_column(String(64), default="")
     consecutive_failures: Mapped[int] = mapped_column(Integer, default=0)
     running_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)   # claim marker: one worker per job
+    db_connection_id: Mapped[int | None] = mapped_column(ForeignKey("database_connections.id", ondelete="SET NULL"), nullable=True)   # provider == "database"
+    source_schema: Mapped[str] = mapped_column(String(128), default="")
+    source_table: Mapped[str] = mapped_column(String(128), default="")
+    source_query: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
@@ -484,3 +488,42 @@ class ReportDelivery(Base):
     error: Mapped[str] = mapped_column(Text, default="")
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class DatabaseConnection(Base):
+    """A saved connection to an external database. The password and any extra parameters live only in `secret_enc` (Fernet); the API never returns them."""
+
+    __tablename__ = "database_connections"
+    __table_args__ = (UniqueConstraint("owner_id", "name", name="uq_dbconn_name"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(80))
+    dialect: Mapped[str] = mapped_column(String(20))               # postgresql | mysql | mssql | sqlite
+    host: Mapped[str] = mapped_column(String(255), default="")
+    port: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    database: Mapped[str] = mapped_column(String(255), default="")
+    username: Mapped[str] = mapped_column(String(128), default="")
+    ssl_mode: Mapped[str] = mapped_column(String(20), default="prefer")
+    secret_enc: Mapped[str] = mapped_column(Text, default="")      # encrypted JSON: {"password": ...}
+    sqlite_path: Mapped[str] = mapped_column(String(1024), default="")   # uploaded file for dialect == sqlite
+    status: Mapped[str] = mapped_column(String(12), default="unknown")   # unknown | ok | error
+    last_error: Mapped[str] = mapped_column(String(300), default="")
+    last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    server_version: Mapped[str] = mapped_column(String(120), default="")
+    schema_cache: Mapped[dict] = mapped_column(JSON, default=dict)
+    schema_cached_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class DbQueryLog(Base):
+    __tablename__ = "db_query_logs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    connection_id: Mapped[int] = mapped_column(ForeignKey("database_connections.id", ondelete="CASCADE"), index=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(10))                  # test | schema | query | import | refresh
+    sql: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(8), default="ok")   # ok | error
+    rows: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    duration_ms: Mapped[int] = mapped_column(Integer, default=0)
+    error: Mapped[str] = mapped_column(String(300), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

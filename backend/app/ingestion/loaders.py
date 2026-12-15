@@ -143,6 +143,28 @@ def _normalize_columns(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def _check_remote_url(url: str) -> None:
+    """Same host policy as the Databases feature: no internal/metadata hosts, and (in production) no server-side SQLite files."""
+    from sqlalchemy.engine import make_url
+
+    from backend.app.config import settings
+    from backend.app.integrations import database as dbi
+
+    try:
+        u = make_url(url)
+    except Exception:  # noqa: BLE001
+        raise IngestionError("That connection URL could not be understood") from None
+    if u.drivername.startswith("sqlite"):
+        if settings.app_env == "production":
+            raise IngestionError("Server-side SQLite files cannot be imported by URL. Upload the file instead (Databases -> SQLite).")
+        return
+    if u.host:
+        try:
+            dbi.resolve_host(u.host, u.port)
+        except dbi.DbError as e:
+            raise IngestionError(e.message) from None
+
+
 def load_sql_source(url: str, query: str | None, table: str | None, max_rows: int) -> pd.DataFrame:
     """Import from an external SQL database (read-only query)."""
     from sqlalchemy import create_engine, text
@@ -153,6 +175,7 @@ def load_sql_source(url: str, query: str | None, table: str | None, max_rows: in
         raise IngestionError("Provide a table name or a SELECT query")
     if url.startswith("sqlite") and ":memory:" in url:
         raise IngestionError("In-memory SQLite is not importable")
+    _check_remote_url(url)
     if query:
         sql = validate_read_query(query)
     else:

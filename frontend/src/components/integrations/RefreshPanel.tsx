@@ -22,7 +22,7 @@ export default function RefreshPanel({ datasetId }: { datasetId: number }) {
   return (
     <div className="space-y-5">
       <Card title="Data refresh" action={<button className="btn-primary py-1.5" disabled={now.isPending} onClick={() => now.mutate()}>{now.isPending ? <Spinner /> : <RefreshCw className="h-4 w-4" />} Refresh now</button>}>
-        <p className="text-sm text-slate-600 dark:text-slate-300">Source: <span className="font-medium">{s.spreadsheet_name || "Google Sheet"}</span> · worksheet <span className="font-medium">{s.worksheet}</span></p>
+        <p className="text-sm text-slate-600 dark:text-slate-300">{s.provider === "database" ? <>Source: database <span className="font-medium">{s.label}</span></> : <>Source: <span className="font-medium">{s.spreadsheet_name || "Google Sheet"}</span> · worksheet <span className="font-medium">{s.worksheet}</span></>}</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div><label className="label" htmlFor="rf-interval">Refresh schedule</label>
             <select id="rf-interval" className="input" value={s.interval} disabled={save.isPending} onChange={(e) => save.mutate({ interval: e.target.value as Interval, notify_on_failure: s.notify_on_failure })}>{INTERVALS.map((i) => <option key={i.value} value={i.value}>{i.label}</option>)}</select></div>

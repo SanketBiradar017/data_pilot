@@ -14,9 +14,11 @@ from sqlalchemy.orm import Session
 
 from backend.app.core.exceptions import AppError
 from backend.app.core.secrets import decrypt, encrypt
+from backend.app.integrations import database as dbi
 from backend.app.integrations import google
-from backend.app.models import Connection, Dataset, DatasetSource, Notification, RefreshRun, User
+from backend.app.models import Connection, DatabaseConnection, Dataset, DatasetSource, Notification, RefreshRun, User
 from backend.app.services import appconfig, mailer
+from backend.app.services import database_sources as dbs
 from backend.app.services import datasets as ds_svc
 
 log = logging.getLogger("datapilot.refresh")
@@ -89,7 +91,7 @@ def pull(db: Session, conn: Connection, spreadsheet_id: str, title: str) -> tupl
 
 def _notify(db: Session, ds: Dataset, src: DatasetSource, error: str) -> None:
     title = f"Refresh failed: {ds.name}"
-    body = f"The scheduled refresh of '{ds.name}' from Google Sheets failed. {error}"
+    body = f"The scheduled refresh of '{ds.name}' from {'your database' if src.provider == 'database' else 'Google Sheets'} failed. {error}"
     db.add(Notification(owner_id=ds.owner_id, kind="refresh_failed", title=title, body=body[:1000], link=f"/datasets/{ds.id}"))
     db.commit()
     user = db.get(User, ds.owner_id)
@@ -112,22 +114,34 @@ def refresh_dataset(db: Session, ds: Dataset, src: DatasetSource, trigger: str =
     err = ""
     permanent = False
     try:
-        conn = db.get(Connection, src.connection_id) if src.connection_id else None
-        if not conn or conn.owner_id != ds.owner_id or conn.status == "revoked":
-            permanent = True
-            raise google.GoogleAuthError("The Google account for this dataset is disconnected. Reconnect it to resume refreshing.")
-        df, notes, checksum = pull(db, conn, src.spreadsheet_id, src.worksheet_title)
+        if src.provider == "database":
+            dbc = db.get(DatabaseConnection, src.db_connection_id) if src.db_connection_id else None
+            if not dbc or dbc.owner_id != ds.owner_id:
+                permanent = True
+                raise dbi.DbError("The database connection for this dataset was removed. Import the table again to resume refreshing.", "input")
+            df, checksum, truncated = dbs.pull_source(db, dbc, src.source_schema, src.source_table, src.source_query, "refresh")
+            notes = [f"Only the first {len(df):,} rows were imported."] if truncated else []
+            what = "the database"
+        else:
+            conn = db.get(Connection, src.connection_id) if src.connection_id else None
+            if not conn or conn.owner_id != ds.owner_id or conn.status == "revoked":
+                permanent = True
+                raise google.GoogleAuthError("The Google account for this dataset is disconnected. Reconnect it to resume refreshing.")
+            df, notes, checksum = pull(db, conn, src.spreadsheet_id, src.worksheet_title)
+            what = "Google Sheets"
         if checksum == src.last_checksum and trigger != "import":
             run.status, run.rows = "unchanged", ds.row_count
             src.last_status = "unchanged"
         else:
-            ds_svc.replace_table(db, ds, df, f"Refreshed from Google Sheets ({len(df):,} rows)" + (f". {' '.join(notes)}" if notes else ""))
+            ds_svc.replace_table(db, ds, df, f"Refreshed from {what} ({len(df):,} rows)" + (f". {' '.join(notes)}" if notes else ""))
             src.last_checksum = checksum
             run.status, run.rows = "success", len(df)
             src.last_status = "success"
         src.consecutive_failures, src.last_error = 0, ""
     except google.GoogleAuthError as e:
         err, permanent = e.message, True
+    except dbi.DbError as e:
+        err, permanent = e.message, e.code in dbs.PERMANENT
     except AppError as e:
         err = e.message
     except Exception as e:  # noqa: BLE001 - a bad sheet must not crash the scheduler

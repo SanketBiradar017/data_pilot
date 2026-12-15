@@ -10,6 +10,8 @@ import Billing from "./pages/Billing";
 import Chat from "./pages/Chat";
 import DatasetDetail from "./pages/DatasetDetail";
 import SharedDashboard from "./pages/SharedDashboard";
+import DatabaseDetail from "./pages/DatabaseDetail";
+import Databases from "./pages/Databases";
 import Dashboards from "./pages/Dashboards";
 import DashboardView from "./pages/DashboardView";
 import Datasets from "./pages/Datasets";
@@ -53,6 +55,8 @@ export default function App() {
         <Route path="workspace" element={<Workspace />} />
         <Route path="advanced" element={<Advanced />} />
         <Route path="intelligence" element={<Intelligence />} />
+        <Route path="databases" element={<Databases />} />
+        <Route path="databases/:id" element={<DatabaseDetail />} />
         <Route path="dashboards" element={<Dashboards />} />
         <Route path="dashboards/:id" element={<DashboardView />} />
         <Route path="geo-revenue" element={<GeoRevenue />} />

@@ -85,6 +85,22 @@ def create(body: DashboardIn, db: Session = Depends(get_db), user: User = Depend
     return svc.dashboard_out(d, [])
 
 
+class AutoIn(BaseModel):
+    dataset_id: int
+    name: str | None = Field(None, max_length=120)
+
+
+@router.post("/auto", status_code=201)
+def auto_dashboard(body: AutoIn, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    """Generate a starter dashboard (KPIs, trend, breakdowns, table) from a dataset."""
+    from backend.app.services import auto_dashboard as auto
+
+    if db.scalar(select(func.count()).select_from(Dashboard).where(Dashboard.owner_id == user.id)) >= svc.MAX_DASHBOARDS:
+        raise AppError(f"You can have up to {svc.MAX_DASHBOARDS} dashboards", 409)
+    d, ws = auto.create(db, user, ds_svc.get_dataset(db, user, body.dataset_id), body.name)
+    return svc.dashboard_out(d, ws)
+
+
 @router.get("/{dashboard_id}")
 def get_one(dashboard_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     return svc.dashboard_out(*own(db, user, dashboard_id))

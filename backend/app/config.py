@@ -48,6 +48,14 @@ class Settings(BaseSettings):
     google_redirect_uri: str = ""            # default: <platform public URL>/api/v1/integrations/google/callback
     google_max_rows: int = 200_000
     # Background jobs (refresh, scheduled reports). The loop runs inside the API process; set false to run it elsewhere or in tests.
+    # Direct database connections
+    db_allow_private_hosts: bool = False       # True lets users connect to hosts on private networks / localhost (self-hosted deployments)
+    db_allowed_hosts: str = ""                 # comma-separated hosts or CIDRs that are always allowed (e.g. "10.0.5.0/24,db.internal.corp")
+    db_connect_timeout: int = 10
+    db_query_timeout: int = 30
+    db_query_max_rows: int = 5_000
+    db_import_max_rows: int = 500_000
+    db_max_connections_per_user: int = 10
     scheduler_enabled: bool = True
     scheduler_tick_seconds: int = 30
 

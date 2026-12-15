@@ -57,7 +57,7 @@ function Assistant({ m, onAsk }: { m: Message; onAsk: (q: string) => void }) {
 export default function Chat() {
   const qc = useQueryClient();
   const [cid, setCid] = useState<number | null>(null);
-  const [dataset, setDataset] = useState<number | null>(null);
+  const [dataset, setDataset] = useState<number | null>(() => Number(new URLSearchParams(window.location.search).get("dataset")) || null);
   const [text, setText] = useState("");
   const [pending, setPending] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);

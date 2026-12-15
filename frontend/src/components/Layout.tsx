@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, BarChart3, BrainCircuit, Calculator, CreditCard, Database, FileText, Globe2, History, LayoutDashboard, LogOut, Menu, MessageSquare, PanelsTopLeft, Settings, ShieldCheck, Sparkles, Terminal, X } from "lucide-react";
+import { ArrowLeft, BarChart3, BrainCircuit, Calculator, CreditCard, Database, FileText, Globe2, History, LayoutDashboard, LogOut, Menu, MessageSquare, PanelsTopLeft, Server, Settings, ShieldCheck, Sparkles, Terminal, X } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { api } from "../api/client";
@@ -16,6 +16,7 @@ import { ThemeToggle } from "./ThemeToggle";
 const NAV: { to: string; label: string; icon: typeof Database; end?: boolean; feature?: string }[] = [
   { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
   { to: "/datasets", label: "Data sources", icon: Database },
+  { to: "/databases", label: "Databases", icon: Server },
   { to: "/workspace", label: "Analysis workspace", icon: Sparkles, feature: "ai_agents" },
   { to: "/advanced", label: "Advanced analytics", icon: Calculator, feature: "eda" },
   { to: "/intelligence", label: "AI intelligence", icon: BrainCircuit, feature: "ai_agents" },
